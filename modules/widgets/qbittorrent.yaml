@@ -19,10 +19,10 @@ data:
     when: options.password != ""
   transfer:
     url: "{{ options.url }}/api/v2/transfer/info"
-    headers: {Cookie: "{{ split(login?.headers['set-cookie'] ?? '', ';')[0] }}"}
+    headers: {Cookie: "{{ login == nil ? '' : split(login.headers['set-cookie'] ?? '', ';')[0] }}"}
   torrents:
     url: "{{ options.url }}/api/v2/torrents/info?filter=downloading"
-    headers: {Cookie: "{{ split(login?.headers['set-cookie'] ?? '', ';')[0] }}"}
+    headers: {Cookie: "{{ login == nil ? '' : split(login.headers['set-cookie'] ?? '', ';')[0] }}"}
 view:
   - type: stats
     items:
