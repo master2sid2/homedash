@@ -68,7 +68,7 @@ export function openSettings(actions) {
         fill(tail, p.locked ? h('span', { class: 'locked', title: t('nav.locked', { file: p.source }) }, ico('lock', 15)) : n > 1 && iconBtn(t('page.delete'), 'trash-2', () => remove(p), 'small'));
       };
       const name = h('a', { class: 'row-name', draggable: 'false', onclick: (e) => { e.preventDefault(); if (!el.dataset.dragged) { m.close(); actions.go(p.slug); } } }), tail = h('span', { class: 'row-tail' });
-      el.append(h('div', { class: 'row-head' }, h('span', { class: 'grip', title: t('page.drag'), 'aria-hidden': 'true' }, ico('grip-vertical', 16)), name, up, down, tail));
+      el.append(h('div', { class: 'row-head' }, h('span', { class: 'page-grip', title: t('page.drag'), 'aria-hidden': 'true' }, ico('grip-vertical', 16)), name, up, down, tail));
       el.addEventListener('pointerdown', (e) => grab(e, el));
       return { el, update };
     };
@@ -105,7 +105,7 @@ export function openSettings(actions) {
       save(ids);
     };
     const grab = (e, el) => {
-      const grip = e.target.closest('.grip');
+      const grip = e.target.closest('.page-grip');
       if (e.button || e.target.closest('button') || (e.pointerType !== 'mouse' && !grip)) return;
       const startY = e.clientY, startTop = el.offsetTop;
       let dragging = false;
