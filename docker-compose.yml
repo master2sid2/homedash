@@ -1,0 +1,15 @@
+services:
+  homedash:
+    image: ghcr.io/master2sid2/homedash:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Europe/Berlin
+      # Names the board is opened by; localhost and IP addresses always work.
+      HOMEDASH_ALLOWED_HOSTS: dash.example.com
+    volumes:
+      - homedash-data:/data
+
+volumes:
+  homedash-data:
