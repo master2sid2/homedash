@@ -47,7 +47,7 @@ func TestCatalogsMatch(t *testing.T) {
 }
 
 var (
-	used     = regexp.MustCompile("\\bt[n]?\\((?:\\w+ \\? )?'([a-z0-9_.]+)'")
+	used     = regexp.MustCompile(`\bt[n]?\((?:\w+ \? )?'([a-z0-9_.]+)'`)
 	cyrillic = regexp.MustCompile(`\p{Cyrillic}`)
 )
 
