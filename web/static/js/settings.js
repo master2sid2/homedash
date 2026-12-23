@@ -118,7 +118,7 @@ export function openSettings(actions) {
           list.setPointerCapture?.(ev.pointerId);
         }
         const top = Math.max(0, Math.min(list.scrollHeight - el.offsetHeight, startTop + ev.clientY - startY));
-        const others = [...list.children].filter((x) => x !== el), mid = top + el.offsetHeight / 2;
+        const others = [...list.children].filter((x) => x !== el), mid = startTop + ev.clientY - startY + el.offsetHeight / 2;
         // Compare with where the rows belong, not with where the animation has them.
         const next = others.find((x) => mid < x.offsetTop + x.offsetHeight / 2);
         if (next !== (el.nextElementSibling || undefined)) glide(list, () => list.insertBefore(el, next || null), null, el);
