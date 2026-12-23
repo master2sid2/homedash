@@ -169,7 +169,7 @@ a.line:hover, a.link:hover { background: var(--line); }
 [data-bg="image"] .top { background: linear-gradient(color-mix(in srgb, var(--paper) 72%, transparent), transparent); padding-bottom: 14px; margin-bottom: -14px; }
 
 /* empty and error pages */
-.blank, .error-page { max-width: 460px; margin: 12vh auto; padding: 24px; display: grid; gap: 14px; justify-items: start; } .blank h1, .error-page h1 { font: 500 25px/1.2 var(--display); letter-spacing: -.035em; } .blank p, .error-page p { color: var(--ink-2); } .error-page .error-code { font: 200 92px/1 var(--display); letter-spacing: -.07em; color: var(--accent); }
+.blank { min-height: calc(100dvh - 90px); align-content: center; } .blank, .error-page { max-width: 460px; margin: 12vh auto; padding: 24px; display: grid; gap: 14px; justify-items: start; } .blank { margin-block: 0; justify-items: center; text-align: center; } .blank h1, .error-page h1 { font: 500 25px/1.2 var(--display); letter-spacing: -.035em; } .blank p, .error-page p { color: var(--ink-2); } .error-page .error-code { font: 200 92px/1 var(--display); letter-spacing: -.07em; color: var(--accent); }
 
 /* dialogs, menus, toasts */
 dialog { color: var(--ink); } dialog::backdrop { background: #04101399; backdrop-filter: blur(3px); }

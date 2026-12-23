@@ -15,6 +15,7 @@ Small fixes and an easier page list.
 - **Content alignment** - top, middle and bottom now work in the clock, search and service widgets too.
 - **Search box** - no scroll bar in low rows.
 - **Headings with widgets** - no scroll bar when everything inside fits, and the editor frames sit exactly on the widgets.
+- **Empty page** - its message is in the middle of the screen instead of below it.
 - **Editor** - the settings panel no longer makes the whole page scroll.
 
 ## [v0.1.0] - 2026-12-23
