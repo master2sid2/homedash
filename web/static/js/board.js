@@ -179,7 +179,10 @@ export class Board {
     for (const it of ordered(page.items.filter((i) => !i.parent))) {
       const { inner } = draw(it, this.el), box = boxes.get(it.id);
       if (!box || closed.has(it.id)) continue;
-      Object.assign(inner.style, { gridTemplateColumns: `repeat(${box.grid.columns.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${box.grid.rows.length}, minmax(36px, 1fr))`, gap: `${box.grid.gap}px` });
+      // Only rows with something in them insist on a height: empty ones must not
+      // make a container scroll whose widgets all fit.
+      const rows = box.grid.rows.map((_, y) => `minmax(${box.items.some((i) => i.y <= y && y < i.y + i.h) ? 24 : 0}px, 1fr)`);
+      Object.assign(inner.style, { gridTemplateColumns: `repeat(${box.grid.columns.length}, minmax(0, 1fr))`, gridTemplateRows: rows.join(' '), gap: `${box.grid.gap}px` });
       for (const kid of ordered(fold(box, closed).items)) draw({ ...kid, parent: it.id }, inner);
     }
   }

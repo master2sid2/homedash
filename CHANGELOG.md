@@ -14,6 +14,7 @@ Small fixes and an easier page list.
 ### Bug Fixes
 - **Content alignment** - top, middle and bottom now work in the clock, search and service widgets too.
 - **Search box** - no scroll bar in low rows.
+- **Headings with widgets** - no scroll bar when everything inside fits.
 
 ## [v0.1.0] - 2026-12-23
 
