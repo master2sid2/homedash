@@ -50,7 +50,7 @@ export class WidgetView {
     const { el } = this, info = widgetInfo(item.widget), s = item.style || {};
     Object.assign(el.style, { gridColumn: `${item.x + 1} / span ${item.w}`, gridRow: `${item.y + 1} / span ${item.h}` });
     el.dataset.card = s.card || state.settings.card;
-    el.dataset.align = s.align || 'start';
+    el.dataset.align = s.align || this.natural || 'start';
     el.dataset.density = s.density || state.settings.density || 'normal';
     const foldable = canFold(item, kids) && !!this.board, folded = foldable && this.board.isFolded(item);
     if (this.container) { this.inner.hidden = !kids || folded; el.classList.toggle('filled', !this.inner.hidden); }
@@ -104,6 +104,10 @@ export class WidgetView {
       return this.message(failed.find((p) => !p.message.startsWith('waits for')).message, 'triangle-alert', true);
     }
     const top = this.body.scrollTop;
+    // A widget that is a single line looks best in the middle until told otherwise.
+    const [only, more] = r.blocks;
+    this.natural = !more && (['clock', 'search'].includes(only?.type) || only?.layout === 'single') ? 'center' : 'start';
+    this.el.dataset.align = this.item.style?.align || this.natural;
     fill(this.body, drawBlocks(r.blocks, { id: this.item.id, memory, reload: () => { this.shown = ''; this.load(); } }));
     if (r.problems?.length) this.body.append(h('span', { class: 'problem-mark', title: r.problems.map((p) => `${p.where}: ${p.message}`).join('\n') }, ico('triangle-alert', 14)));
     if (this.container) this.el.dataset.valign = r.blocks.find((b) => b.type === 'heading')?.valign || 'center';
