@@ -35,6 +35,7 @@ export class Editor {
     this.el = h('div', { class: 'editor' }, this.bar, h('div', { class: 'edit-main' }, this.stage, this.side));
     this.ro = new ResizeObserver(() => this.measure());
     this.ro.observe(this.board.el);
+    this.watched = new WeakSet();
     this.keys = (e) => this.onKey(e);
     addEventListener('keydown', this.keys);
     this.leave = (e) => { if (this.dirty()) e.preventDefault(); };
@@ -84,6 +85,8 @@ export class Editor {
     state.settings = this.settings;
     this.applyLook(this.settings, page.background || this.settings.background);
     this.board.update(page);
+    // The grid inside a container also moves when its title arrives or wraps.
+    for (const { inner } of this.board.views.values()) if (inner && !this.watched.has(inner)) { this.watched.add(inner); this.ro.observe(inner); }
     const g = page.grid;
     for (const p of ['gap', 'padding', 'maxWidth']) this.cells.style[p] = this.board.el.style[p];
     const n = `${g.columns.length}x${g.rows.length}`;
