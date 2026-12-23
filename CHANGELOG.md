@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-23
+
 First version: a dashboard that is built in the browser instead of in config files.
 
 ### Features
@@ -12,6 +14,7 @@ First version: a dashboard that is built in the browser instead of in config fil
 - **Backgrounds** - pictures, gradients and animated effects with blur, dimming and grain.
 - **Backup and provisioning** - export and import of the whole board as one YAML file, and pages that come from configuration files.
 - **AI access** - an MCP server and an HTTP API with Bearer tokens.
+- **Docker images** - `ghcr.io/master2sid2/homedash` for linux/amd64 and linux/arm64.
 - **Weather by coordinates** - a city or a latitude and longitude.
 - **Self-signed certificates** - a switch in every widget that talks to an address of yours.
 - **Shrink to fit (experimental)** - the content of a widget gets smaller instead of scrolling.
