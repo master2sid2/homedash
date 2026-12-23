@@ -74,10 +74,14 @@ function draw() {
     main.append(h('div', { class: 'error-page' }, h('p', { class: 'error-code' }, '404'), h('h1', {}, t('error_page.404.title')), h('p', {}, t('error_page.404.text')), btn(t('error_page.home'), 'house', () => go(state.pages[0].slug), 'primary')));
     return;
   }
+  // The grid of an empty page is as tall as a full one and would push the message off the screen.
+  if (!page.items.length) {
+    main.append(h('div', { class: 'blank' }, h('h1', {}, t('blank.title')), h('p', {}, t('blank.text')), !state.readOnly && !page.locked && btn(t('nav.edit'), 'pencil', edit, 'primary')));
+    return;
+  }
   board = new Board({ pageId: page.id, draft: false });
   board.update(page);
   main.append(board.el);
-  if (!page.items.length) main.append(h('div', { class: 'blank' }, h('h1', {}, t('blank.title')), h('p', {}, t('blank.text')), !state.readOnly && !page.locked && btn(t('nav.edit'), 'pencil', edit, 'primary')));
 }
 
 function edit() {

@@ -50,7 +50,7 @@ export class WidgetView {
     const { el } = this, info = widgetInfo(item.widget), s = item.style || {};
     Object.assign(el.style, { gridColumn: `${item.x + 1} / span ${item.w}`, gridRow: `${item.y + 1} / span ${item.h}` });
     el.dataset.card = s.card || state.settings.card;
-    el.dataset.align = s.align || 'start';
+    el.dataset.align = s.align || this.natural || 'start';
     el.dataset.density = s.density || state.settings.density || 'normal';
     const foldable = canFold(item, kids) && !!this.board, folded = foldable && this.board.isFolded(item);
     if (this.container) { this.inner.hidden = !kids || folded; el.classList.toggle('filled', !this.inner.hidden); }
@@ -104,6 +104,10 @@ export class WidgetView {
       return this.message(failed.find((p) => !p.message.startsWith('waits for')).message, 'triangle-alert', true);
     }
     const top = this.body.scrollTop;
+    // A widget that is a single line looks best in the middle until told otherwise.
+    const [only, more] = r.blocks;
+    this.natural = !more && (['clock', 'search'].includes(only?.type) || only?.layout === 'single') ? 'center' : 'start';
+    this.el.dataset.align = this.item.style?.align || this.natural;
     fill(this.body, drawBlocks(r.blocks, { id: this.item.id, memory, reload: () => { this.shown = ''; this.load(); } }));
     if (r.problems?.length) this.body.append(h('span', { class: 'problem-mark', title: r.problems.map((p) => `${p.where}: ${p.message}`).join('\n') }, ico('triangle-alert', 14)));
     if (this.container) this.el.dataset.valign = r.blocks.find((b) => b.type === 'heading')?.valign || 'center';
@@ -175,7 +179,10 @@ export class Board {
     for (const it of ordered(page.items.filter((i) => !i.parent))) {
       const { inner } = draw(it, this.el), box = boxes.get(it.id);
       if (!box || closed.has(it.id)) continue;
-      Object.assign(inner.style, { gridTemplateColumns: `repeat(${box.grid.columns.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${box.grid.rows.length}, minmax(36px, 1fr))`, gap: `${box.grid.gap}px` });
+      // Only rows with something in them insist on a height: empty ones must not
+      // make a container scroll whose widgets all fit.
+      const rows = box.grid.rows.map((_, y) => `minmax(${box.items.some((i) => i.y <= y && y < i.y + i.h) ? 24 : 0}px, 1fr)`);
+      Object.assign(inner.style, { gridTemplateColumns: `repeat(${box.grid.columns.length}, minmax(0, 1fr))`, gridTemplateRows: rows.join(' '), gap: `${box.grid.gap}px` });
       for (const kid of ordered(fold(box, closed).items)) draw({ ...kid, parent: it.id }, inner);
     }
   }

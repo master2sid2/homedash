@@ -35,6 +35,7 @@ export class Editor {
     this.el = h('div', { class: 'editor' }, this.bar, h('div', { class: 'edit-main' }, this.stage, this.side));
     this.ro = new ResizeObserver(() => this.measure());
     this.ro.observe(this.board.el);
+    this.watched = new WeakSet();
     this.keys = (e) => this.onKey(e);
     addEventListener('keydown', this.keys);
     this.leave = (e) => { if (this.dirty()) e.preventDefault(); };
@@ -84,6 +85,8 @@ export class Editor {
     state.settings = this.settings;
     this.applyLook(this.settings, page.background || this.settings.background);
     this.board.update(page);
+    // The grid inside a container also moves when its title arrives or wraps.
+    for (const { inner } of this.board.views.values()) if (inner && !this.watched.has(inner)) { this.watched.add(inner); this.ro.observe(inner); }
     const g = page.grid;
     for (const p of ['gap', 'padding', 'maxWidth']) this.cells.style[p] = this.board.el.style[p];
     const n = `${g.columns.length}x${g.rows.length}`;
@@ -509,7 +512,7 @@ export class Editor {
         !box && toggle(t('editor.scale'), it.style.scale === 'fit', (v) => style('scale')(v ? 'fit' : ''), t('editor.scale_help')),
         field(t('look.card'), select(it.style.card, [['', t('form.default')], ...['glass', 'solid', 'outline', 'plain'].map((c) => [c, t(`look.card_${c}`)])], style('card'))),
         field(t('look.accent'), colorInput(it.style.accent, style('accent'), { fallback: this.settings.accent })),
-        !box && field(t('editor.align'), segmented(it.style.align || 'start', [['start', t('editor.align_start')], ['center', t('editor.align_center')], ['end', t('editor.align_end')]], (v) => style('align')(v === 'start' ? '' : v), t('editor.align')))),
+        !box && field(t('editor.align'), segmented(this.board.views.get(id)?.el.dataset.align || it.style.align || 'start', [['start', t('editor.align_start')], ['center', t('editor.align_center')], ['end', t('editor.align_end')]], style('align'), t('editor.align')))),
       this.section(t('editor.position'), !box && boxes.length > 0 && field(t('box.where'), select(it.parent || '', [['', t('box.page')], ...boxes.map((b) => [b.id, name(b)])], (v) => move(it, v || undefined))), h('div', { class: 'grid4' }, place('x', 1, 24), place('y', 1, 60), place('w', 1, 24), place('h', 1, 60)), h('p', { class: 'help' }, t('editor.keys_help'))),
     ];
   }
