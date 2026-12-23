@@ -21,7 +21,7 @@ const list = (b, draw, cls) => (b.items?.length ? h('div', { class: cls }, b.ite
 
 const draw = {
   stats: (b) => list(b, (e) => anchor(e.href, 'stat',
-    e.icon && modIcon(e.icon), h('span', { class: `stat-value ${(e.value || '').length > 7 ? 'long' : ''}`, title: e.value, style: { color: color(e.color) } }, value(e.value)),
+    e.icon && modIcon(e.icon), h('span', { class: `stat-value ${(e.value || '').length > 7 ? 'long' : ''}`, title: e.value, style: { color: color(e.color), '--n': Math.max(1, (e.value || '').length) } }, value(e.value)),
     e.note && h('span', { class: 'stat-note' }, e.note), h('span', { class: 'stat-label' }, e.label)), `b-stats ${b.layout === 'compact' ? 'compact' : ''}`),
 
   list: (b) => list(b, (e) => anchor(e.href, 'line',
