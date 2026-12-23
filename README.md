@@ -1,15 +1,109 @@
 # HomeDash
 
-A self-hosted dashboard you build in the browser: slice a grid, place widgets, pick a background.
+[![Docker image](https://github.com/master2sid2/homedash/actions/workflows/docker.yml/badge.svg)](https://github.com/master2sid2/homedash/actions/workflows/docker.yml)
+[![Release](https://img.shields.io/github/v/release/master2sid2/homedash)](https://github.com/master2sid2/homedash/releases)
+[![Go](https://img.shields.io/github/go-mod/go-version/master2sid2/homedash)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**My vision of what a homelab dashboard should be.**
+
+![HomeDash: services, Proxmox, Portainer, Jellyfin, weather and a calendar on one page](docs/screenshots/board.png)
+
+There are plenty of good dashboards, and I used them. What I kept missing was simple: I want to *see* the
+page while I build it. Not edit a config, reload, count columns and edit again, but open the
+board, press **Edit** and put things where they belong. So this is the dashboard the way I would like it:
+
+- **The page is the editor.** Cut the grid into columns and rows with scissors, drag widgets in, pull their corners,
+  undo. No config file is needed for any of it.
+- **My services are not all in somebody's list.** Every widget is a small YAML file, the built-in ones too. Drop in your
+  own, or click one together in the widget studio from any JSON API.
+- **It should look like mine.** Pictures, gradients, animated backgrounds, blur, light and dark.
+- **Config files are still welcome**, where they make sense: for backup and for provisioning, not as the only way in.
+- **It stays small.** One static Go binary with SQLite inside, no login and no users: an open page for a trusted network.
+
+If that sounds like your idea of a dashboard as well, welcome.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" alt="Dragging a service inside a heading in the editor"></a></td>
+    <td width="50%"><a href="docs/screenshots/studio.png"><img src="docs/screenshots/studio.png" alt="The widget studio showing the answer of an API"></a></td>
+  </tr>
+  <tr>
+    <td>The editor: drag, resize, cut the grid</td>
+    <td>The widget studio: run a request, click the values you want</td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/light.png"><img src="docs/screenshots/light.png" alt="The same board in the light theme"></a></td>
+    <td align="center"><a href="docs/screenshots/phone.png"><img src="docs/screenshots/phone.png" alt="The board on a phone" height="300"></a></td>
+  </tr>
+  <tr>
+    <td>The light theme</td>
+    <td>On a phone the columns become one</td>
+  </tr>
+</table>
+
+*Screenshots with made-up data.*
+
+## Quick start
 
 ```bash
-CGO_ENABLED=0 go build -o bin/homedash ./cmd/homedash
+docker run -d --name homedash -p 8080:8080 -v homedash-data:/data ghcr.io/master2sid2/homedash:latest
+```
+
+Open `http://<server>:8080` and press **Edit**. There is also a [docker-compose.yml](docker-compose.yml). Images are built for
+linux/amd64 and linux/arm64, one tag per release plus `latest`. The container runs as uid 65532, so a bind-mounted data
+directory must be writable by it.
+
+If you open the board by a name instead of an IP address, list the name in `HOMEDASH_ALLOWED_HOSTS`.
+
+From source (Go 1.26+):
+
+```bash
+make build
 ./bin/homedash -listen :8080 -data-dir data     # every flag: ./bin/homedash -h
 ```
 
-- The board, settings, history, tokens and uploads live in `<data-dir>/homedash.db` (SQLite).
-- Widgets and plugins are YAML modules in `<data-dir>/widgets` and `<data-dir>/plugins`; see [docs/modules.md](docs/modules.md).
-- AI assistants connect over MCP at `/mcp` with a Bearer token (Settings, "AI and API", or `homedash token create -name ai`).
+Every flag is also an environment variable: `-allowed-hosts` is `HOMEDASH_ALLOWED_HOSTS`.
+
+## Widgets
+
+| | |
+|---|---|
+| Basics | clock, calendar, search, heading (a container that folds), service, links, note, image, embedded page |
+| Information | weather, news feed |
+| Servers and containers | system, Docker, Portainer, Arcane, Proxmox VE, TrueNAS, Prometheus, availability checks |
+| Network | Traefik, Pi-hole, AdGuard Home, MikroTik, SNMP switches, Speedtest Tracker |
+| Media and home | Jellyfin, Emby, qBittorrent, Sonarr/Radarr, RTSP cameras, Home Assistant |
+
+Your own widget is one file in `<data-dir>/widgets`. It appears in the library within two seconds, without a restart:
+
+```yaml
+id: coffee
+name: Coffee machine
+icon: "☕"
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true}
+data:
+  status:
+    url: "{{ options.url }}/api/status"
+view:
+  - type: stats
+    items:
+      - {label: Cups today, value: "{{ status.cups }}"}
+      - {label: Beans, value: "{{ percent(status.beans) }}"}
+```
+
+The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
+`/api/docs/modules`. Plugins add data sources (your own program) and animated backgrounds.
+
+Some widgets were written from the documentation of the service rather than against a running copy. If one shows an error, please
+open an issue with its text.
+
+## Assistants
+
+An MCP server at `/mcp` lets an AI assistant arrange the board and write widgets for you. Create a token in Settings,
+"AI and API", or with `homedash token create -name ai`.
 
 ## Backup and provisioning
 
@@ -58,3 +152,20 @@ and create tokens. Secrets are hidden from the page but stored unencrypted in th
 Keep it in a trusted network or behind a proxy with authentication, or run with `-read-only`.
 Opening the board by a host name requires `-allowed-hosts` (`HOMEDASH_ALLOWED_HOSTS`);
 localhost and IP addresses always work.
+
+## Development
+
+```bash
+make dev     # serve the UI from disk: UI edits need no rebuild
+make test    # Go tests with the race detector and the layout tests (node)
+make lint
+```
+
+Go with the standard library's router, SQLite without CGO, and a UI of plain ES modules without a build step. The interface is
+in English and Russian; a new language is a new directory in `internal/i18n/locales` and a file in `modules/locales`.
+
+## License
+
+[MIT](LICENSE). The binary contains line icons from [Lucide](https://lucide.dev) (ISC) and the fonts Onest, Unbounded and
+Martian Mono (SIL Open Font License 1.1). Service icons are fetched on demand from
+[dashboard-icons](https://github.com/homarr-labs/dashboard-icons).
