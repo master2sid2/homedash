@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -220,10 +221,10 @@ func TestProvision(t *testing.T) {
 	}
 
 	// The page belongs to the file.
-	if _, err := s.SavePage(t.Context(), actor{}, p, 0); err != errLocked {
+	if _, err := s.SavePage(t.Context(), actor{}, p, 0); !errors.Is(err, errLocked) {
 		t.Errorf("save: %v", err)
 	}
-	if err := s.DeletePage(t.Context(), actor{}, p.ID); err != errLocked {
+	if err := s.DeletePage(t.Context(), actor{}, p.ID); !errors.Is(err, errLocked) {
 		t.Errorf("delete: %v", err)
 	}
 	f, _ := parseConfig([]byte("homedash: 1\npages: [{title: Net, items: []}]"), nil)
@@ -280,7 +281,7 @@ func TestDeletePageCleansUp(t *testing.T) {
 	if as, _ := s.Store.Assets(t.Context()); len(as) != 1 {
 		t.Fatal("a picture in use was deleted")
 	}
-	if err := s.DeletePage(t.Context(), actor{}, first.ID); err != store.ErrLastPage {
+	if err := s.DeletePage(t.Context(), actor{}, first.ID); !errors.Is(err, store.ErrLastPage) {
 		t.Errorf("last page: %v", err)
 	}
 	if _, err := s.CreatePage(t.Context(), actor{}, board.Page{Title: "C", Grid: board.DefaultGrid()}); err != nil {
