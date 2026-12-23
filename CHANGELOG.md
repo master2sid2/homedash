@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [v0.1.1] - 2026-12-24
+
+Small fixes and an easier page list.
+
+### Features
+- **Order of pages** - pages can be dragged in the settings, and the arrows show where a page goes.
+- **Several pages in a row** - adding a page keeps the settings open.
+- **New start page** - a fresh installation opens with search, calendar, clock, weather and news.
+
+### Bug Fixes
+- **Content alignment** - top, middle and bottom now work in the clock, search and service widgets too.
+- **Search box** - no scroll bar in low rows.
+
 ## [v0.1.0] - 2026-12-23
 
 First version: a dashboard that is built in the browser instead of in config files.
