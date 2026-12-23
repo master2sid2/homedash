@@ -1,0 +1,54 @@
+id: links
+name: Links
+description: Links and bookmarks with the icons of the sites, in groups that can be folded
+icon: ui:layout-list
+category: basics
+size: {w: 4, h: 3}
+refresh: 60s
+options:
+  - key: text
+    label: Links, one per line
+    type: textarea
+    placeholder: "# Media\nJellyfin https://jellyfin.lan\ngithub.com\nNAS | nas.lan:5000 | synology | Files"
+    help: "Name and address, or name | address | icon | description. A line that starts with # begins a group. Without an icon the site's own is used."
+  - key: layout
+    label: Layout
+    type: select
+    default: compact
+    choices: [{value: compact, label: Compact}, {value: list, label: List}, {value: tiles, label: Tiles}, {value: icons, label: Icons only}]
+  - key: fold
+    label: Groups
+    type: select
+    default: open
+    choices: [{value: open, label: Can be folded}, {value: closed, label: Folded at first}, {value: "", label: Always open}]
+  - {key: check, label: Show status, type: bool, default: false}
+  - key: links
+    label: Links with a separate address to check
+    type: list
+    fields:
+      - {key: title, label: Name, required: true}
+      - {key: url, label: Address, type: url}
+      - {key: icon, label: Icon, type: icon}
+      - {key: note, label: Description}
+      - {key: group, label: Group}
+      - {key: check, label: Address to check, type: url, help: "http(s)://… or tcp://host:port; empty = no status"}
+data:
+  status:
+    source: check
+    when: options.check || any(options.links, (.check ?? "") != "")
+    args:
+      urls: "{{ map(concat(parseLinks(options.text), options.links), (.check ?? '') != '' ? .check : options.check ? .url : '') }}"
+view:
+  - type: links
+    layout: "{{ options.layout }}"
+    fold: "{{ options.fold }}"
+    each: concat(parseLinks(options.text), options.links)
+    row:
+      label: "{{ item.title }}"
+      note: "{{ item.note }}"
+      href: "{{ item.url }}"
+      icon: "{{ item.icon }}"
+      group: "{{ item.group }}"
+      status: "{{ (status?.[int(index)]?.url ?? '') == '' ? '' : status[int(index)].up ? 'good' : 'bad' }}"
+      value: "{{ status?.[int(index)]?.up ?? false ? number(status[int(index)].latency, 0) + ' ms' : '' }}"
+    empty: Add links in the widget settings

@@ -1,0 +1,9 @@
+id: rain
+kind: effect
+name: Rain
+description: Slanted rain with splashes
+options:
+  - {key: color, label: Color, type: color, default: "#9fc4d8"}
+  - {key: count, label: Density, type: range, default: 180, min: 20, max: 600, step: 20}
+  - {key: speed, label: Speed, type: range, default: 60, min: 10, max: 100, step: 5}
+  - {key: slant, label: Slant, type: range, default: 12, min: -40, max: 40, step: 2}

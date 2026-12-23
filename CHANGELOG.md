@@ -1,0 +1,17 @@
+# Changelog
+
+## [Unreleased]
+
+First version: a dashboard that is built in the browser instead of in config files.
+
+### Features
+- **Visual editor** - slice the page into columns and rows, drag widgets in from the library, resize them, undo; "Fit to content" and "Halve all rows".
+- **Widgets as files** - every widget is a YAML module; new ones dropped into the data directory appear without a restart, and the widget studio builds them in the browser for any API.
+- **Widgets for the homelab** - Docker, Portainer, Arcane, Proxmox, Traefik, TrueNAS, MikroTik, SNMP switches, RTSP cameras, Pi-hole, AdGuard, Home Assistant, qBittorrent, Jellyfin, Emby, Speedtest Tracker, Prometheus and more.
+- **Headings as containers** - widgets can be dragged into a heading, a click folds them away, a lock prevents it; font size and position can be set.
+- **Backgrounds** - pictures, gradients and animated effects with blur, dimming and grain.
+- **Backup and provisioning** - export and import of the whole board as one YAML file, and pages that come from configuration files.
+- **AI access** - an MCP server and an HTTP API with Bearer tokens.
+- **Weather by coordinates** - a city or a latitude and longitude.
+- **Self-signed certificates** - a switch in every widget that talks to an address of yours.
+- **Shrink to fit (experimental)** - the content of a widget gets smaller instead of scrolling.

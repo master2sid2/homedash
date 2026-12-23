@@ -1,0 +1,31 @@
+id: service
+name: Service
+description: One service with a big icon, link and availability
+icon: ui:app-window
+category: basics
+size: {w: 2, h: 1}
+header: hide
+refresh: 60s
+options:
+  - {key: name, label: Name, required: true}
+  - {key: url, label: Address, type: url, required: true}
+  - {key: icon, label: Icon, type: icon}
+  - {key: note, label: Description}
+  - {key: check, label: Show status, type: bool, default: true}
+  - {key: check_url, label: Address to check, type: url, help: "Empty = the address above; tcp://host:port works too"}
+data:
+  status:
+    source: check
+    when: options.check
+    args:
+      url: "{{ options.check_url != '' ? options.check_url : options.url }}"
+view:
+  - type: links
+    layout: single
+    items:
+      - label: "{{ options.name }}"
+        note: "{{ options.note != '' ? options.note : host(options.url) }}"
+        href: "{{ options.url }}"
+        icon: "{{ options.icon }}"
+        status: "{{ status == nil ? '' : (status.up ? 'good' : 'bad') }}"
+        value: "{{ status == nil || !status.up ? '' : number(status.latency, 0) + ' ms' }}"

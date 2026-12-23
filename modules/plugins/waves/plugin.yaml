@@ -1,0 +1,8 @@
+id: waves
+kind: effect
+name: Waves
+description: Layered waves at the bottom edge
+options:
+  - {key: color, label: Color, type: color, help: Empty = the accent color}
+  - {key: height, label: Height, type: range, default: 30, min: 5, max: 90, step: 5}
+  - {key: speed, label: Speed, type: range, default: 25, min: 0, max: 100, step: 5}

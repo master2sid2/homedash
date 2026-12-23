@@ -1,0 +1,41 @@
+/* The module guide: a drafting sheet with a contents rail. */
+.docs { background: var(--paper); font-size: 16px; line-height: 1.65; }
+html:has(.docs) { scroll-behavior: smooth; scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) { html:has(.docs) { scroll-behavior: auto; } }
+.docs-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 28px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+.docs-link { color: var(--ink-2); padding: 0 6px; } .docs-link:hover { color: var(--ink); }
+.docs-grid { display: grid; grid-template-columns: 230px minmax(0, 860px); gap: 64px; justify-content: center; padding: 0 28px; }
+.docs-nav { position: sticky; top: 62px; align-self: start; max-height: calc(100dvh - 62px); overflow-y: auto; padding: 44px 0 32px; font-size: 14.5px; line-height: 1.4; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.docs-nav summary { color: var(--ink-3); font-size: 13px; padding: 0 0 8px 14px; list-style: none; pointer-events: none; } .docs-nav summary::-webkit-details-marker { display: none; }
+.docs-nav a { display: block; padding: 5px 14px; color: var(--ink-2); border-left: 2px solid var(--line); }
+.docs-nav a.l3 { padding-left: 28px; font-size: 13.5px; color: var(--ink-3); }
+.docs-nav a:hover { color: var(--ink); } .docs-nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
+
+.prose { padding: 48px 0 40vh; min-width: 0; }
+.prose > :is(p, ul) { max-width: 70ch; }
+.prose h1 { font: 600 clamp(28px, 4.4vw, 42px)/1.15 var(--display); letter-spacing: -.035em; margin-bottom: 22px; text-wrap: balance; }
+.prose h2 { font: 500 24px/1.25 var(--display); letter-spacing: -.025em; margin: 64px 0 16px; padding-top: 22px; border-top: 1px solid var(--line-2); }
+.prose h3 { font: 600 18px/1.35 var(--body); margin: 36px 0 10px; }
+.prose .anchor { margin-left: 9px; color: var(--ink-3); opacity: 0; font-weight: 400; } .prose :is(h2, h3):hover .anchor, .anchor:focus-visible { opacity: 1; }
+.prose p, .prose ul { margin: 0 0 16px; color: var(--ink); } .prose ul { padding-left: 20px; } .prose li { margin: 5px 0; } .prose li::marker { color: var(--accent); }
+.prose :not(pre) > code { font: 500 .8em/1.5 var(--mono); padding: .15em .42em; border-radius: 5px; background: var(--raised); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.code { position: relative; margin: 0 0 24px; }
+.code pre { margin: 0; padding: 18px 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: 400 12.5px/1.75 var(--mono); tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.code code { font: inherit; }
+.code button { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--raised); color: var(--ink-2); font-size: 12.5px; opacity: 0; transition: opacity .15s; } .code:hover button, .code button:focus-visible { opacity: 1; } .code button:hover { color: var(--ink); }
+@media (hover: none) { .code button { opacity: 1; } }
+.t-key { color: var(--draft); } .t-com { color: var(--ink-3); } .t-str { color: var(--good); } .t-num { color: var(--warn); }
+.t-expr { color: color-mix(in oklab, var(--accent), var(--ink) 18%); } [data-theme="light"] .t-expr { color: #b03a10; }
+
+.table { overflow-x: auto; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
+.prose th { text-align: left; font-weight: 600; font-size: 13.5px; color: var(--ink-2); background: var(--surface); } .prose :is(th, td) { padding: 10px 16px; vertical-align: top; } .prose tbody tr { border-top: 1px solid var(--line); } .prose td:first-child { min-width: 170px; }
+
+@media (max-width: 900px) {
+  .docs-top { padding: 10px 16px; } .docs-link, #theme { display: none; }
+  .docs-grid { display: block; padding: 0 16px; }
+  .docs-nav { position: static; max-height: none; padding: 20px 0 0; } .docs-nav summary { pointer-events: auto; cursor: pointer; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink); font-size: 15px; } .docs-nav a { padding-block: 9px; } .docs-nav details[open] summary { margin-bottom: 10px; }
+  .prose { padding-top: 28px; } .prose h2 { font-size: 21px; margin-top: 48px; }
+}
+@media print { .docs-top, .docs-nav, .code button { display: none; } .docs-grid { display: block; } .code pre { white-space: pre-wrap; } }

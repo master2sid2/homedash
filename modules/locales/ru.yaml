@@ -1,0 +1,241 @@
+# English text of the built-in modules -> Russian
+Clock: Часы
+Time and date in any time zone: Время и дата в любом часовом поясе
+Time zone: Часовой пояс
+Empty = the time zone of the browser: Пусто — часовой пояс браузера
+Caption: Подпись
+Show seconds: Показывать секунды
+12-hour clock: 12-часовой формат
+Date: Дата
+Full: Полная
+Short: Короткая
+Hidden: Скрыта
+Search: Поиск
+Web search box with a selectable engine: Строка поиска с выбором поисковика
+Search engine: Поисковик
+Own search address: Свой адрес поиска
+Replaces the engine above; the query is added to the end: Заменяет поисковик выше; запрос добавляется в конец
+Hint text: Текст подсказки
+Links: Ссылки
+Group of services or bookmarks with icons and live status: Группа сервисов или закладок с иконками и живым статусом
+Layout: Вид
+List: Список
+Tiles: Плитки
+Icons only: Только иконки
+Name: Название
+Address: Адрес
+Icon: Иконка
+Description: Описание
+Address to check: Адрес для проверки
+"http(s)://… or tcp://host:port; empty = no status": "http(s)://… или tcp://host:port; пусто — без статуса"
+Add links in the widget settings: Добавьте ссылки в настройках виджета
+Service: Сервис
+One service with a big icon, link and availability: Один сервис с крупной иконкой, ссылкой и доступностью
+Show status: Показывать статус
+"Empty = the address above; tcp://host:port works too": "Пусто — адрес выше; можно и tcp://host:port"
+Availability: Доступность
+Checks addresses and shows latency and certificate age: Проверяет адреса, показывает задержку и срок сертификата
+Targets: Цели
+Add targets in the widget settings: Добавьте цели в настройках виджета
+Heading: Заголовок
+Text: Текст
+Note: Заметка
+Text with simple Markdown formatting: Текст с простой разметкой Markdown
+"Markdown: **bold**, *italic*, `code`, lists, links": "Markdown: **жирный**, *курсив*, `код`, списки, ссылки"
+Image: Изображение
+Picture or camera snapshot, optionally refreshed: Картинка или снимок с камеры
+Image address: Адрес изображения
+Link: Ссылка
+Fit: Размещение
+Fill: Заполнить
+Whole picture: Целиком
+Embedded page: Встроенная страница
+Another web page inside a frame: Другая веб-страница во фрейме
+The page must allow being embedded: Страница должна разрешать встраивание
+Calendar: Календарь
+Month view with your own dates: Месяц с вашими датами
+Dates: Даты
+Weather: Погода
+Current weather and forecast from Open-Meteo, no key needed: Погода и прогноз от Open-Meteo, ключ не нужен
+City: Город
+Forecast days: Дней прогноза
+Units: Единицы
+News feed: Лента новостей
+Latest entries of an RSS or Atom feed: Последние записи RSS- или Atom-ленты
+Feed address: Адрес ленты
+Number of entries: Количество записей
+The feed is empty: Лента пуста
+System: Система
+CPU, memory, disks and network of the HomeDash host: Процессор, память, диски и сеть сервера HomeDash
+Disks: Диски
+Mount point: Точка монтирования
+CPU chart: График процессора
+Memory: Память
+Down: Приём
+Up: Отдача
+Uptime: Аптайм
+Containers and their state: Контейнеры и их состояние
+Docker host: Адрес Docker
+Socket path or address of a docker-socket-proxy: Путь к сокету или адрес docker-socket-proxy
+Name contains: Имя содержит
+Show stopped: Показывать остановленные
+Running: Работают
+Stopped: Остановлены
+No containers: Нет контейнеров
+DNS queries and blocking (Pi-hole 6): DNS-запросы и блокировки (Pi-hole 6)
+DNS queries and blocking: DNS-запросы и блокировки
+Password: Пароль
+An application password is enough: Достаточно пароля приложения
+Queries: Запросы
+Blocked: Блокировано
+Share: Доля
+Clients: Клиенты
+User name: Имя пользователя
+Latency: Задержка
+Routers, services and middlewares: Роутеры, сервисы и middleware
+Address of the dashboard and API: Адрес панели и API
+Routers: Роутеры
+Services: Сервисы
+Nodes, virtual machines and containers: Узлы, виртуальные машины и контейнеры
+Token ID: ID токена
+Token secret: Секрет токена
+Accept a self-signed certificate: Принимать самоподписанный сертификат
+State of the entities you choose: Состояние выбранных объектов
+Long-lived access token: Долгосрочный токен доступа
+Entities: Объекты
+Entity ID: ID объекта
+Add entities in the widget settings: Добавьте объекты в настройках виджета
+Library size, missing titles and the download queue: Размер библиотеки, недостающее и очередь загрузок
+Application: Приложение
+API key: Ключ API
+Library: Библиотека
+Missing: Не хватает
+Queue: Очередь
+Library size and what is playing now: Размер библиотеки и что сейчас играет
+Movies: Фильмы
+Series: Сериалы
+Songs: Песни
+Nothing is playing: Ничего не играет
+Speed and active downloads: Скорость и активные загрузки
+Active: Активные
+Result of a PromQL query as a number and a chart: Результат PromQL-запроса числом и графиком
+Query (PromQL): Запрос (PromQL)
+Unit: Единица
+Chart period in hours: Период графика, часов
+Color: Цвет
+Empty = the accent color: Пусто — акцентный цвет
+Second color: Второй цвет
+Density: Плотность
+Speed: Скорость
+Line length: Длина линий
+Strength: Интенсивность
+Height: Высота
+Slant: Наклон
+Size: Размер
+Horizon: Горизонт
+Constellation: Созвездие
+Drifting dots joined by lines; they react to the pointer: Плывущие точки, соединённые линиями; реагируют на курсор
+Aurora: Северное сияние
+Slow curtains of light: Медленные завесы света
+Starfield: Звёздное поле
+Flight through the stars: Полёт сквозь звёзды
+Waves: Волны
+Layered waves at the bottom edge: Слои волн у нижнего края
+Snow: Снег
+Quiet snowfall with a light wind: Тихий снегопад с лёгким ветром
+Rain: Дождь
+Slanted rain with splashes: Косой дождь с брызгами
+Fireflies: Светлячки
+Soft wandering lights: Мягкие блуждающие огни
+Grid floor: Неоновая сетка
+Endless perspective grid moving toward you: Бесконечная сетка в перспективе
+Containers of this or a remote host: Контейнеры этого или удалённого сервера
+"Socket path, tcp://host:2375 (engine API or docker-socket-proxy) or tcp://host:2376 with TLS": "Путь к сокету, tcp://хост:2375 (API Docker или docker-socket-proxy) или tcp://хост:2376 с TLS"
+TLS CA certificate (ca.pem): Сертификат CA для TLS (ca.pem)
+Only for an engine protected with TLS: Только для Docker, защищённого TLS
+TLS client certificate (cert.pem): Сертификат клиента TLS (cert.pem)
+TLS client key (key.pem): Ключ клиента TLS (key.pem)
+Links and bookmarks with the icons of the sites, in groups that can be folded: Ссылки и закладки с иконками сайтов, в сворачиваемых группах
+"Links, one per line": Ссылки, по одной на строку
+"# Media\nJellyfin https://jellyfin.lan\ngithub.com\nNAS | nas.lan:5000 | synology | Files": "# Медиа\nJellyfin https://jellyfin.lan\ngithub.com\nNAS | nas.lan:5000 | synology | Файлы"
+"Name and address, or name | address | icon | description. A line that starts with # begins a group. Without an icon the site's own is used.": "Название и адрес или название | адрес | иконка | описание. Строка с # в начале открывает группу. Если иконка не указана, берётся иконка сайта."
+Compact: Компактный
+Groups: Группы
+Group: Группа
+Can be folded: Можно сворачивать
+Folded at first: Сначала свёрнуты
+Always open: Всегда открыты
+Links with a separate address to check: Ссылки с отдельным адресом для проверки
+Speedtest: Speedtest
+Internet speed measured by Speedtest Tracker: Скорость интернета по данным Speedtest Tracker
+API token: Токен API
+"Speedtest Tracker 1.x: Admin → API tokens, permission to read results. Empty = the old API without a token": "Speedtest Tracker 1.x: Admin → API tokens, право читать результаты. Пусто — старый API без токена"
+Ping: Пинг
+Pools, alerts and load: Пулы, предупреждения и нагрузка
+TrueNAS version: Версия TrueNAS
+25.04 and newer: 25.04 и новее
+Older or CORE: Старее или CORE
+User of the key: Пользователь ключа
+"25.04 and newer: needed when the key alone is refused": "25.04 и новее: нужен, если одного ключа недостаточно"
+Load: Нагрузка
+Alerts: Предупреждения
+No pools: Нет пулов
+Load, traffic and ports of a RouterOS 7 device: Нагрузка, трафик и порты устройства с RouterOS 7
+"RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget": "RouterOS 7.1 или новее, включена служба www или www-ssl. Для RouterOS 6 возьмите виджет «Коммутатор (SNMP)»"
+"A user of a group with the policies read, api and rest-api is enough; traffic also needs test": "Достаточно пользователя с правами read, api и rest-api; для трафика ещё test"
+Traffic of interfaces: Трафик интерфейсов
+"Comma-separated names; empty = no traffic": "Имена через запятую; пусто — без трафика"
+Show ports: Показывать порты
+Temperature: Температура
+The device did not report traffic: Устройство не сообщило трафик
+SNMP switch: Коммутатор (SNMP)
+"Ports, traffic, load and PoE of a managed switch or router": Порты, трафик, нагрузка и PoE управляемого коммутатора или роутера
+"HP ProCurve and OfficeConnect report load, memory and temperature too; ports and traffic work with any vendor": "HP ProCurve и OfficeConnect сообщают ещё нагрузку, память и температуру; порты и трафик работают у любого производителя"
+Empty = public: Пусто — public
+SNMP version: Версия SNMP
+1 (no traffic): 1 (без трафика)
+Busiest ports to list: Сколько самых занятых портов показать
+SNMP 3 user: Пользователь SNMP 3
+SNMP 3 authentication: Аутентификация SNMP 3
+SNMP 3 authentication password: Пароль аутентификации SNMP 3
+SNMP 3 encryption: Шифрование SNMP 3
+SNMP 3 encryption password: Пароль шифрования SNMP 3
+Ports up: Порты в работе
+Camera: Камера
+Live picture of a camera or NVR over RTSP: Живая картинка с камеры или регистратора по RTSP
+Stream address: Адрес потока
+"Take the second (sub) stream, it needs far less power. Hikvision: /Streaming/Channels/102 is camera 1, /202 camera 2. Dahua: /cam/realmonitor?channel=1&subtype=1. MJPEG and HLS addresses work too": "Берите второй (sub) поток, он намного легче. Hikvision: /Streaming/Channels/102 — камера 1, /202 — камера 2. Dahua: /cam/realmonitor?channel=1&subtype=1. Подойдут и адреса MJPEG и HLS"
+Frames per second: Кадров в секунду
+Picture width: Ширина картинки
+Transport: Транспорт
+"A title that can hold other widgets and fold them away": "Заголовок, внутрь которого кладут другие виджеты и сворачивают их"
+"Font size": "Размер шрифта"
+"Horizontal position": "Положение по горизонтали"
+"Vertical position": "Положение по вертикали"
+"Left": "Слева"
+"Center": "По центру"
+"Right": "Справа"
+"Top": "Сверху"
+"Middle": "Посередине"
+"Bottom": "Снизу"
+"With widgets inside, Bottom puts the title under them": "Если внутри есть виджеты, «Снизу» ставит заголовок под ними"
+"Environments or the containers of one environment": "Окружения или контейнеры одного окружения"
+"Portainer: My account, Access tokens": "В Portainer: My account, Access tokens"
+"Environment ID": "ID окружения"
+"The number in the address of the environment in Portainer (#!/2/docker). Empty = all environments": "Число в адресе окружения в Portainer (#!/2/docker). Пусто — все окружения"
+"Show the list": "Показывать список"
+"Environments": "Окружения"
+"Total": "Всего"
+"No environments": "Нет окружений"
+"Containers, images and available updates": "Контейнеры, образы и доступные обновления"
+"Needs the permissions containers:list, images:list and image-updates:list (before 3.0 image-updates:read)": "Нужны права containers:list, images:list и image-updates:list (до версии 3.0 — image-updates:read)"
+"0 is the host Arcane runs on": "0 — хост, где работает Arcane"
+"Arcane version": "Версия Arcane"
+"3.0 and newer": "3.0 и новее"
+"Older": "Старее"
+"Images": "Образы"
+"Updates": "Обновления"
+"Coordinates": "Координаты"
+"With coordinates it is only the name to show": "Если заданы координаты, это просто подпись"
+"Latitude, longitude; used instead of the city": "Широта, долгота; используются вместо города"
+"Enter a city or coordinates in the settings": "Укажите в настройках город или координаты"

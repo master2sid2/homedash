@@ -1,0 +1,9 @@
+id: fireflies
+kind: effect
+name: Fireflies
+description: Soft wandering lights
+options:
+  - {key: color, label: Color, type: color, help: Empty = the accent color}
+  - {key: count, label: Density, type: range, default: 36, min: 5, max: 120, step: 1}
+  - {key: size, label: Size, type: range, default: 26, min: 6, max: 160, step: 2}
+  - {key: speed, label: Speed, type: range, default: 30, min: 0, max: 100, step: 5}

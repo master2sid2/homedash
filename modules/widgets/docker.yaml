@@ -1,0 +1,31 @@
+id: docker
+name: Docker
+description: Containers of this or a remote host
+icon: mdi:docker
+category: monitoring
+size: {w: 4, h: 4}
+refresh: 15s
+options:
+  - {key: host, label: Docker host, default: /var/run/docker.sock, placeholder: "tcp://10.0.0.5:2375", help: "Socket path, tcp://host:2375 (engine API or docker-socket-proxy) or tcp://host:2376 with TLS"}
+  - {key: filter, label: Name contains}
+  - {key: stopped, label: Show stopped, type: bool, default: true}
+  - {key: ca, label: TLS CA certificate (ca.pem), type: textarea, help: Only for an engine protected with TLS}
+  - {key: cert, label: TLS client certificate (cert.pem), type: textarea}
+  - {key: key, label: TLS client key (key.pem), type: secret, multiline: true}
+  - {key: insecure, label: Accept a self-signed certificate, type: bool, default: false}
+data:
+  docker:
+    source: docker
+    args: {host: "{{ options.host }}", ca: "{{ options.ca }}", cert: "{{ options.cert }}", key: "{{ options.key }}", insecure: "{{ options.insecure }}"}
+view:
+  - type: stats
+    items:
+      - {label: Running, value: "{{ docker.running }}"}
+      - {label: Stopped, value: "{{ docker.stopped }}"}
+  - type: list
+    each: filter(docker.containers, (options.stopped || .state == "running") && lower(.name) contains lower(options.filter))
+    row:
+      label: "{{ item.name }}"
+      note: "{{ item.status }}"
+      status: "{{ item.health == 'unhealthy' ? 'bad' : item.state == 'running' ? 'good' : item.state == 'restarting' ? 'warn' : 'muted' }}"
+    empty: No containers

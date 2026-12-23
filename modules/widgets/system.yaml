@@ -1,0 +1,39 @@
+id: system
+name: System
+description: CPU, memory, disks and network of the HomeDash host
+icon: ui:cpu
+category: monitoring
+size: {w: 4, h: 3}
+refresh: 5s
+options:
+  - key: disks
+    label: Disks
+    type: list
+    fields:
+      - {key: path, label: Mount point, placeholder: /, required: true}
+  - {key: chart, label: CPU chart, type: bool, default: true}
+data:
+  sys:
+    source: system
+    args:
+      disks: "{{ map(options.disks, .path) }}"
+view:
+  - type: gauge
+    items:
+      - {label: CPU, value: "{{ percent(sys.cpu) }}", percent: sys.cpu, note: "{{ sys.temperature == nil ? '' : number(sys.temperature, 0) + '°' }}"}
+      - {label: Memory, value: "{{ percent(sys.mem_percent) }}", percent: sys.mem_percent, note: "{{ bytes(sys.mem_used) }}"}
+  - type: progress
+    each: sys.disks
+    row: {label: "{{ item.path }}", value: "{{ bytes(item.free) }}", percent: item.percent}
+  - type: chart
+    when: options.chart
+    kind: area
+    label: CPU
+    values: sys.history.cpu
+    unit: "%"
+  - type: stats
+    layout: compact
+    items:
+      - {label: Down, value: "{{ bytes(sys.net_rx) }}/s"}
+      - {label: Up, value: "{{ bytes(sys.net_tx) }}/s"}
+      - {label: Uptime, value: "{{ elapsed(sys.uptime) }}"}

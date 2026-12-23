@@ -1,0 +1,21 @@
+id: traefik
+name: Traefik
+description: Routers, services and middlewares
+icon: traefik
+category: network
+size: {w: 3, h: 2}
+refresh: 60s
+options:
+  - {key: url, label: Address, type: url, required: true, help: Address of the dashboard and API}
+  - {key: username, label: User name}
+  - {key: password, label: Password, type: secret}
+data:
+  overview:
+    url: "{{ options.url }}/api/overview"
+    headers: {Authorization: "{{ options.username == '' ? '' : basic(options.username, options.password) }}"}
+view:
+  - type: stats
+    items:
+      - {label: Routers, value: "{{ overview.http.routers.total }}", note: "{{ overview.http.routers.errors > 0 ? '⚠ ' + string(overview.http.routers.errors) : '' }}"}
+      - {label: Services, value: "{{ overview.http.services.total }}"}
+      - {label: Middlewares, value: "{{ overview.http.middlewares.total }}"}

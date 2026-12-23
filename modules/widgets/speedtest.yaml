@@ -1,0 +1,37 @@
+id: speedtest
+name: Speedtest
+description: Internet speed measured by Speedtest Tracker
+icon: speedtest-tracker
+category: network
+size: {w: 4, h: 3}
+refresh: 5m
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "http://speedtest.lan"}
+  - {key: token, label: API token, type: secret, help: "Speedtest Tracker 1.x: Admin → API tokens, permission to read results. Empty = the old API without a token"}
+data:
+  latest:
+    url: "{{ options.url }}/api/{{ options.token != '' ? 'v1/results/latest' : 'speedtest/latest' }}"
+    headers: {Accept: application/json, Authorization: "{{ options.token != '' ? 'Bearer ' + options.token : '' }}"}
+  history:
+    when: options.token != ""
+    url: "{{ options.url }}/api/v1/results"
+    query: {sort: "-created_at", per.page: "30"}
+    headers: {Accept: application/json, Authorization: "Bearer {{ options.token }}"}
+    full: true
+view:
+  # New API: bits per second, wrapped in "data" or not. Old API: Mbit/s.
+  - type: stats
+    items:
+      - label: Down
+        value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; r.download_bits != nil ? bits(r.download_bits) + '/s' : bits(float(latest.data.download) * 1000000) + '/s' }}"
+      - label: Up
+        value: "{{ let r = latest.data?.upload_bits != nil ? latest.data : latest; r.upload_bits != nil ? bits(r.upload_bits) + '/s' : bits(float(latest.data.upload) * 1000000) + '/s' }}"
+      - label: Ping
+        value: "{{ number(latest.ping ?? latest.data?.ping, 0) }} ms"
+  - type: chart
+    when: len(history?.body?.data ?? []) > 1
+    label: Down
+    kind: area
+    unit: Mbit/s
+    values: map(reverse(history.body.data), (.download_bits ?? 0) / 1000000)
+    labels: map(reverse(history.body.data), datetime(.created_at, 'DD.MM HH:mm'))

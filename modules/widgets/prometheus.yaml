@@ -1,0 +1,35 @@
+id: prometheus
+name: Prometheus
+description: Result of a PromQL query as a number and a chart
+icon: prometheus
+category: monitoring
+size: {w: 4, h: 2}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true}
+  - {key: query, label: Query (PromQL), type: textarea, required: true, placeholder: sum(up)}
+  - {key: label, label: Caption}
+  - {key: unit, label: Unit}
+  - {key: hours, label: Chart period in hours, type: range, default: 6, min: 1, max: 72, step: 1}
+data:
+  value:
+    url: "{{ options.url }}/api/v1/query"
+    query: {query: "{{ options.query }}"}
+  range:
+    url: "{{ options.url }}/api/v1/query_range"
+    query:
+      query: "{{ options.query }}"
+      start: "{{ string(int(unix(now) / 60) * 60 - int(options.hours) * 3600) }}"
+      end: "{{ string(int(unix(now) / 60) * 60) }}"
+      step: "{{ string(int(options.hours) * 60) }}"
+view:
+  - type: hero
+    value: "{{ len(value.data.result) == 0 ? '' : number(value.data.result[0].value[1]) }}"
+    label: "{{ options.label != '' ? options.label : options.query }}"
+    note: "{{ options.unit }}"
+  - type: chart
+    when: len(range.data.result) > 0
+    kind: area
+    values: "map(range.data.result[0].values, #[1])"
+    labels: "map(range.data.result[0].values, datetime(#[0], 'HH:mm'))"
+    unit: "{{ options.unit }}"

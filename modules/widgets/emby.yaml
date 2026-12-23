@@ -1,0 +1,31 @@
+id: emby
+name: Emby
+description: Library size and what is playing now
+icon: emby
+category: media
+size: {w: 4, h: 3}
+refresh: 20s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "http://emby.lan:8096"}
+  - {key: key, label: API key, type: secret, required: true}
+data:
+  counts:
+    url: "{{ options.url }}/emby/Items/Counts"
+    headers: {X-Emby-Token: "{{ options.key }}"}
+    cache: 10m
+  sessions:
+    url: "{{ options.url }}/emby/Sessions"
+    headers: {X-Emby-Token: "{{ options.key }}"}
+view:
+  - type: stats
+    items:
+      - {label: Movies, value: "{{ number(counts.MovieCount) }}"}
+      - {label: Series, value: "{{ number(counts.SeriesCount) }}"}
+      - {label: Songs, value: "{{ number(counts.SongCount) }}"}
+  - type: list
+    each: filter(sessions, .NowPlayingItem != nil)
+    row:
+      label: "{{ (item.NowPlayingItem.SeriesName ?? '') != '' ? item.NowPlayingItem.SeriesName + ' · ' : '' }}{{ item.NowPlayingItem.Name }}"
+      note: "{{ item.UserName }} · {{ item.DeviceName }}"
+      icon: "{{ item.PlayState?.IsPaused ?? false ? 'ui:pause' : 'ui:play' }}"
+    empty: Nothing is playing

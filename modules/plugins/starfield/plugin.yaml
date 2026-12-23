@@ -1,0 +1,8 @@
+id: starfield
+kind: effect
+name: Starfield
+description: Flight through the stars
+options:
+  - {key: color, label: Color, type: color, default: "#ffffff"}
+  - {key: count, label: Density, type: range, default: 400, min: 50, max: 1500, step: 50}
+  - {key: speed, label: Speed, type: range, default: 20, min: 1, max: 100, step: 1}

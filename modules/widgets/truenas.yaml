@@ -1,0 +1,61 @@
+id: truenas
+name: TrueNAS
+description: Pools, alerts and load
+icon: truenas
+category: infrastructure
+size: {w: 4, h: 3}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "https://truenas.lan"}
+  - {key: key, label: API key, type: secret, required: true}
+  - key: api
+    label: TrueNAS version
+    type: select
+    default: ws
+    choices: [{value: ws, label: 25.04 and newer}, {value: rest, label: Older or CORE}]
+  - {key: username, label: User of the key, help: "25.04 and newer: needed when the key alone is refused"}
+  - {key: insecure, label: Accept a self-signed certificate, type: bool, default: true}
+data:
+  ws:
+    when: options.api == "ws"
+    source: jsonrpc
+    timeout: 20s
+    args:
+      url: "{{ options.url }}/api/current"
+      insecure: "{{ options.insecure }}"
+      login:
+        method: "{{ options.username != '' ? 'auth.login_ex' : 'auth.login_with_api_key' }}"
+        params: "{{ options.username != '' ? [{'mechanism': 'API_KEY_PLAIN', 'username': options.username, 'api_key': options.key}] : [options.key] }}"
+      calls:
+        info: {method: system.info}
+        pools: {method: pool.query}
+        alerts: {method: alert.list}
+  info:
+    when: options.api == "rest"
+    url: "{{ options.url }}/api/v2.0/system/info"
+    headers: {Authorization: "Bearer {{ options.key }}"}
+    insecure: "{{ options.insecure }}"
+  pools:
+    when: options.api == "rest"
+    url: "{{ options.url }}/api/v2.0/pool"
+    headers: {Authorization: "Bearer {{ options.key }}"}
+    insecure: "{{ options.insecure }}"
+  alerts:
+    when: options.api == "rest"
+    url: "{{ options.url }}/api/v2.0/alert/list"
+    headers: {Authorization: "Bearer {{ options.key }}"}
+    insecure: "{{ options.insecure }}"
+view:
+  - type: stats
+    items:
+      - {label: Load, value: "{{ let i = ws?.info ?? info; number(i?.loadavg?.[0], 2) }}"}
+      - {label: Alerts, value: "{{ count(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) }}", color: "{{ any(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) ? 'warn' : '' }}"}
+      - {label: Uptime, value: "{{ let i = ws?.info ?? info; elapsed(i?.uptime_seconds) }}"}
+  - type: progress
+    each: ws?.pools ?? pools
+    row:
+      label: "{{ item.name }}{{ item.healthy ?? true ? '' : ' · ' + item.status }}"
+      value: "{{ item.size == nil ? item.status : bytes(item.allocated) + ' / ' + bytes(item.size) }}"
+      percent: share(item.allocated, item.size)
+      color: "{{ item.healthy ?? true ? '' : 'bad' }}"
+    empty: No pools

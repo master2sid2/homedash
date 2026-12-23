@@ -1,0 +1,31 @@
+id: jellyfin
+name: Jellyfin
+description: Library size and what is playing now
+icon: jellyfin
+category: media
+size: {w: 4, h: 3}
+refresh: 20s
+options:
+  - {key: url, label: Address, type: url, required: true}
+  - {key: key, label: API key, type: secret, required: true}
+data:
+  counts:
+    url: "{{ options.url }}/Items/Counts"
+    headers: {Authorization: 'MediaBrowser Token="{{ options.key }}"'}
+    cache: 10m
+  sessions:
+    url: "{{ options.url }}/Sessions"
+    headers: {Authorization: 'MediaBrowser Token="{{ options.key }}"'}
+view:
+  - type: stats
+    items:
+      - {label: Movies, value: "{{ number(counts.MovieCount) }}"}
+      - {label: Series, value: "{{ number(counts.SeriesCount) }}"}
+      - {label: Songs, value: "{{ number(counts.SongCount) }}"}
+  - type: list
+    each: filter(sessions, .NowPlayingItem != nil)
+    row:
+      label: "{{ item.NowPlayingItem.Name }}"
+      note: "{{ item.UserName }} · {{ item.DeviceName }}"
+      icon: "ui:play"
+    empty: Nothing is playing

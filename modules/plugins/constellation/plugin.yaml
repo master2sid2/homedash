@@ -1,0 +1,9 @@
+id: constellation
+kind: effect
+name: Constellation
+description: Drifting dots joined by lines; they react to the pointer
+options:
+  - {key: color, label: Color, type: color, help: Empty = the accent color}
+  - {key: count, label: Density, type: range, default: 70, min: 10, max: 200, step: 5}
+  - {key: speed, label: Speed, type: range, default: 30, min: 0, max: 100, step: 5}
+  - {key: link, label: Line length, type: range, default: 140, min: 40, max: 260, step: 10}

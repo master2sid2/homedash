@@ -1,0 +1,33 @@
+id: arr
+name: Sonarr / Radarr
+description: Library size, missing titles and the download queue
+icon: sonarr
+category: media
+size: {w: 4, h: 2}
+refresh: 60s
+options:
+  - key: app
+    label: Application
+    type: select
+    default: series
+    choices: [{value: series, label: Sonarr}, {value: movie, label: Radarr}]
+  - {key: url, label: Address, type: url, required: true}
+  - {key: key, label: API key, type: secret, required: true}
+data:
+  library:
+    url: "{{ options.url }}/api/v3/{{ options.app }}"
+    headers: {X-Api-Key: "{{ options.key }}"}
+    cache: 10m
+    timeout: 30s
+  missing:
+    url: "{{ options.url }}/api/v3/wanted/missing?pageSize=1"
+    headers: {X-Api-Key: "{{ options.key }}"}
+  queue:
+    url: "{{ options.url }}/api/v3/queue?pageSize=1"
+    headers: {X-Api-Key: "{{ options.key }}"}
+view:
+  - type: stats
+    items:
+      - {label: Library, value: "{{ number(len(library)) }}"}
+      - {label: Missing, value: "{{ number(missing.totalRecords) }}"}
+      - {label: Queue, value: "{{ number(queue.totalRecords) }}"}

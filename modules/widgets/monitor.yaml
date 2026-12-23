@@ -1,0 +1,30 @@
+id: monitor
+name: Availability
+description: Checks addresses and shows latency and certificate age
+icon: ui:activity
+category: monitoring
+size: {w: 4, h: 3}
+refresh: 60s
+options:
+  - key: targets
+    label: Targets
+    type: list
+    fields:
+      - {key: title, label: Name, required: true}
+      - {key: url, label: Address, type: url, required: true, placeholder: "https://… or tcp://host:22"}
+data:
+  checks:
+    source: check
+    when: len(options.targets) > 0
+    args:
+      urls: "{{ map(options.targets, .url) }}"
+view:
+  - type: list
+    each: checks ?? []
+    row:
+      label: "{{ options.targets[int(index)].title }}"
+      note: "{{ !item.up ? (item.error != '' ? item.error : 'HTTP ' + string(item.status)) : (item.cert_days != nil && item.cert_days < 21 ? 'TLS: ' + string(item.cert_days) + ' d' : '') }}"
+      value: "{{ item.up ? number(item.latency, 0) + ' ms' : '' }}"
+      status: "{{ !item.up ? 'bad' : (item.cert_days != nil && item.cert_days < 21 ? 'warn' : 'good') }}"
+      href: "{{ hasPrefix(item.url, 'http') ? item.url : '' }}"
+    empty: Add targets in the widget settings

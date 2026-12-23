@@ -1,0 +1,30 @@
+id: proxmox
+name: Proxmox VE
+description: Nodes, virtual machines and containers
+icon: proxmox
+category: infrastructure
+size: {w: 4, h: 3}
+refresh: 20s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "https://pve.lan:8006"}
+  - {key: token_id, label: Token ID, required: true, placeholder: "homedash@pve!board"}
+  - {key: token, label: Token secret, type: secret, required: true}
+  - {key: insecure, label: Accept a self-signed certificate, type: bool, default: true}
+data:
+  cluster:
+    url: "{{ options.url }}/api2/json/cluster/resources"
+    headers: {Authorization: "PVEAPIToken={{ options.token_id }}={{ options.token }}"}
+    insecure: "{{ options.insecure }}"
+view:
+  - type: stats
+    items:
+      - label: VM
+        value: "{{ count(cluster.data, .type == 'qemu' && .status == 'running') }}/{{ count(cluster.data, .type == 'qemu' && (.template ?? 0) == 0) }}"
+      - label: LXC
+        value: "{{ count(cluster.data, .type == 'lxc' && .status == 'running') }}/{{ count(cluster.data, .type == 'lxc' && (.template ?? 0) == 0) }}"
+  - type: progress
+    each: filter(cluster.data, .type == "node")
+    row: {label: "{{ item.node }} · CPU", value: "{{ percent((item.cpu ?? 0) * 100) }}", percent: (item.cpu ?? 0) * 100}
+  - type: progress
+    each: filter(cluster.data, .type == "node")
+    row: {label: "{{ item.node }} · RAM", value: "{{ bytes(item.mem ?? 0) }}", percent: "share(item.mem ?? 0, item.maxmem ?? 0)"}

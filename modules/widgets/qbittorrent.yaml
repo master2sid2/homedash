@@ -1,0 +1,35 @@
+id: qbittorrent
+name: qBittorrent
+description: Speed and active downloads
+icon: qbittorrent
+category: media
+size: {w: 4, h: 3}
+refresh: 10s
+options:
+  - {key: url, label: Address, type: url, required: true}
+  - {key: username, label: User name, default: admin}
+  - {key: password, label: Password, type: secret}
+data:
+  login:
+    url: "{{ options.url }}/api/v2/auth/login"
+    form: {username: "{{ options.username }}", password: "{{ options.password }}"}
+    headers: {Referer: "{{ options.url }}"}
+    full: true
+    cache: 30m
+    when: options.password != ""
+  transfer:
+    url: "{{ options.url }}/api/v2/transfer/info"
+    headers: {Cookie: "{{ split(login?.headers['set-cookie'] ?? '', ';')[0] }}"}
+  torrents:
+    url: "{{ options.url }}/api/v2/torrents/info?filter=downloading"
+    headers: {Cookie: "{{ split(login?.headers['set-cookie'] ?? '', ';')[0] }}"}
+view:
+  - type: stats
+    items:
+      - {label: Down, value: "{{ bytes(transfer.dl_info_speed) }}/s"}
+      - {label: Up, value: "{{ bytes(transfer.up_info_speed) }}/s"}
+      - {label: Active, value: "{{ len(torrents) }}"}
+  - type: progress
+    each: torrents
+    limit: 6
+    row: {label: "{{ item.name }}", value: "{{ percent(item.progress * 100) }}", percent: item.progress * 100}

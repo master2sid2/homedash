@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{{.Page.Title}}</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/docs.css">
+<script type="module" src="/static/js/docs.js"></script>
+</head>
+<body class="docs" data-copy="{{call .T "docs.copy"}}" data-copied="{{call .T "docs.copied"}}">
+<header class="docs-top">
+<a class="brand" href="/">HomeDash</a><span class="spacer"></span>
+<a class="docs-link" href="?raw=1">{{call .T "docs.raw"}}</a>
+<button class="btn" type="button" id="theme">{{call .T "docs.theme"}}</button>
+<a class="btn" href="/">{{call .T "docs.board"}}</a>
+</header>
+<div class="docs-grid">
+<nav class="docs-nav" aria-label="{{call .T "docs.contents"}}">
+<details open><summary>{{call .T "docs.contents"}}</summary>
+{{range .Page.Headings}}<a class="l{{.Level}}" href="#{{.ID}}">{{.Text}}</a>
+{{end}}</details>
+</nav>
+<main class="prose">
+<h1>{{.Page.Title}}</h1>
+{{.Page.Body}}
+</main>
+</div>
+</body>
+</html>

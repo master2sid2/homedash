@@ -1,0 +1,10 @@
+{
+  "format.thousands": "\u00a0",
+  "format.decimal": ",",
+  "format.day": " д",
+  "format.hour": " ч",
+  "format.minute": " мин",
+  "format.second": " с",
+  "format.months": "янв,фев,мар,апр,мая,июн,июл,авг,сен,окт,ноя,дек",
+  "format.weekdays": "вс,пн,вт,ср,чт,пт,сб"
+}

@@ -1,0 +1,50 @@
+id: portainer
+name: Portainer
+description: Environments or the containers of one environment
+icon: portainer-alt
+category: infrastructure
+size: {w: 4, h: 3}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "https://portainer.lan:9443"}
+  - {key: key, label: API key, type: secret, required: true, help: "Portainer: My account, Access tokens"}
+  - {key: env, label: Environment ID, placeholder: "2", help: "The number in the address of the environment in Portainer (#!/2/docker). Empty = all environments"}
+  - {key: list, label: Show the list, type: bool, default: true}
+data:
+  envs:
+    when: trim(options.env) == ""
+    url: "{{ options.url }}/api/endpoints"
+    headers: {X-API-Key: "{{ options.key }}"}
+  containers:
+    when: trim(options.env) != ""
+    url: "{{ options.url }}/api/endpoints/{{ urlencode(trim(options.env)) }}/docker/containers/json?all=1"
+    headers: {X-API-Key: "{{ options.key }}"}
+view:
+  - type: stats
+    when: containers == nil
+    items:
+      - {label: Running, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].RunningContainerCount ?? 0) }}"}
+      - {label: Stopped, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].StoppedContainerCount ?? 0) }}"}
+      - {label: Environments, value: "{{ count(envs, (.Status ?? 1) == 1) }}/{{ len(envs) }}"}
+  - type: stats
+    when: containers != nil
+    items:
+      - {label: Running, value: "{{ count(containers, .State == 'running') }}"}
+      - {label: Stopped, value: "{{ count(containers, .State != 'running') }}"}
+      - {label: Total, value: "{{ len(containers) }}"}
+  - type: list
+    when: options.list && containers == nil
+    each: envs
+    row:
+      label: "{{ item.Name }}"
+      value: "{{ let s = len(item.Snapshots ?? []) > 0 ? item.Snapshots[0] : nil; s == nil ? '' : string(s.RunningContainerCount ?? 0) + '/' + string((s.RunningContainerCount ?? 0) + (s.StoppedContainerCount ?? 0)) }}"
+      status: "{{ (item.Status ?? 1) != 1 ? 'bad' : any(item.Snapshots ?? [], (.UnhealthyContainerCount ?? 0) > 0) ? 'warn' : 'good' }}"
+    empty: No environments
+  - type: list
+    when: options.list && containers != nil
+    each: sortBy(containers, .Names[0])
+    row:
+      label: "{{ trimPrefix(item.Names[0], '/') }}"
+      note: "{{ item.Status }}"
+      status: "{{ item.Status contains 'unhealthy' ? 'bad' : item.State == 'running' ? 'good' : item.State == 'restarting' ? 'warn' : 'muted' }}"
+    empty: No containers

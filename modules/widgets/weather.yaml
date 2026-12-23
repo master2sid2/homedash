@@ -1,0 +1,60 @@
+id: weather
+name: Weather
+description: Current weather and forecast from Open-Meteo, no key needed
+icon: ui:cloud-sun
+category: information
+size: {w: 4, h: 3}
+refresh: 15m
+options:
+  - {key: city, label: City, placeholder: Berlin, help: "With coordinates it is only the name to show"}
+  - {key: coords, label: Coordinates, placeholder: "50.4501, 30.5234", help: "Latitude, longitude; used instead of the city"}
+  - {key: days, label: Forecast days, type: range, default: 4, min: 1, max: 7, step: 1}
+  - key: units
+    label: Units
+    type: select
+    default: celsius
+    choices: [{value: celsius, label: "°C"}, {value: fahrenheit, label: "°F"}]
+data:
+  geo:
+    when: trim(options.coords) == "" && trim(options.city) != ""
+    url: https://geocoding-api.open-meteo.com/v1/search
+    query: {name: "{{ options.city }}", count: "1", language: "{{ lang }}"}
+    cache: 24h
+  forecast:
+    when: trim(options.coords) != "" || trim(options.city) != ""
+    url: https://api.open-meteo.com/v1/forecast
+    query:
+      latitude: "{{ trim(options.coords) == '' ? geo.results[0].latitude : filter(split(replace(options.coords, ',', ' '), ' '), # != '')[0] }}"
+      longitude: "{{ trim(options.coords) == '' ? geo.results[0].longitude : filter(split(replace(options.coords, ',', ' '), ' '), # != '')[1] }}"
+      current: temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day
+      daily: weather_code,temperature_2m_max,temperature_2m_min
+      temperature_unit: "{{ options.units }}"
+      wind_speed_unit: ms
+      timezone: auto
+      forecast_days: "{{ options.days }}"
+view:
+  - type: text
+    when: trim(options.coords) == "" && trim(options.city) == ""
+    text: Enter a city or coordinates in the settings
+  - type: hero
+    when: forecast != nil
+    value: "{{ number(forecast.current.temperature_2m, 0) }}°"
+    label: "{{ geo == nil ? (trim(options.city) != '' ? options.city : options.coords) : geo.results[0].name }}"
+    note: "{{ number(forecast.current.apparent_temperature, 0) }}° · {{ forecast.current.relative_humidity_2m }}% · {{ number(forecast.current.wind_speed_10m, 0) }} m/s"
+    icon: >-
+      {{ let c = forecast.current.weather_code; let day = forecast.current.is_day == 1;
+      c == 0 ? (day ? "ui:sun" : "ui:moon") : c <= 2 ? (day ? "ui:cloud-sun" : "ui:cloud-moon") : c == 3 ? "ui:cloud" :
+      c <= 48 ? "ui:cloud-fog" : c <= 57 ? "ui:cloud-drizzle" : c <= 67 ? "ui:cloud-rain" : c <= 77 ? "ui:cloud-snow" :
+      c <= 82 ? "ui:cloud-rain" : c <= 86 ? "ui:cloud-snow" : "ui:cloud-lightning" }}
+  - type: stats
+    layout: compact
+    when: forecast != nil
+    each: 0..(int(options.days) - 1)
+    row:
+      label: "{{ datetime(forecast.daily.time[int(item)], 'ddd') }}"
+      value: "{{ number(forecast.daily.temperature_2m_max[int(item)], 0) }}°"
+      note: "{{ number(forecast.daily.temperature_2m_min[int(item)], 0) }}°"
+      icon: >-
+        {{ let c = forecast.daily.weather_code[int(item)];
+        c == 0 ? "ui:sun" : c <= 2 ? "ui:cloud-sun" : c == 3 ? "ui:cloud" : c <= 48 ? "ui:cloud-fog" : c <= 57 ? "ui:cloud-drizzle" :
+        c <= 67 ? "ui:cloud-rain" : c <= 77 ? "ui:cloud-snow" : c <= 82 ? "ui:cloud-rain" : c <= 86 ? "ui:cloud-snow" : "ui:cloud-lightning" }}

@@ -1,0 +1,22 @@
+id: adguard
+name: AdGuard Home
+description: DNS queries and blocking
+icon: adguard-home
+category: network
+size: {w: 4, h: 2}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true}
+  - {key: username, label: User name}
+  - {key: password, label: Password, type: secret}
+data:
+  stats:
+    url: "{{ options.url }}/control/stats"
+    headers: {Authorization: "{{ options.username == '' ? '' : basic(options.username, options.password) }}"}
+view:
+  - type: stats
+    items:
+      - {label: Queries, value: "{{ number(stats.num_dns_queries) }}"}
+      - {label: Blocked, value: "{{ number(stats.num_blocked_filtering) }}"}
+      - {label: Share, value: "{{ percent(share(stats.num_blocked_filtering, stats.num_dns_queries) ?? 0, 1) }}"}
+      - {label: Latency, value: "{{ number(stats.avg_processing_time * 1000, 0) }} ms"}

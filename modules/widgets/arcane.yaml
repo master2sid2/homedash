@@ -1,0 +1,33 @@
+id: arcane
+name: Arcane
+description: Containers, images and available updates
+icon: arcane
+category: infrastructure
+size: {w: 4, h: 2}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "http://arcane.lan:3552"}
+  - {key: key, label: API key, type: secret, required: true, help: "Needs the permissions containers:list, images:list and image-updates:list (before 3.0 image-updates:read)"}
+  - {key: env, label: Environment ID, default: "0", help: 0 is the host Arcane runs on}
+  - key: version
+    label: Arcane version
+    type: select
+    default: "3"
+    choices: [{value: "3", label: 3.0 and newer}, {value: "2", label: Older}]
+data:
+  containers:
+    url: "{{ options.url }}/api/{{ options.version == '3' ? 'agents' : 'environments' }}/{{ urlencode(options.env) }}/containers/counts"
+    headers: {X-API-Key: "{{ options.key }}"}
+  images:
+    url: "{{ options.url }}/api/{{ options.version == '3' ? 'agents' : 'environments' }}/{{ urlencode(options.env) }}/images/counts"
+    headers: {X-API-Key: "{{ options.key }}"}
+  updates:
+    url: "{{ options.url }}/api/{{ options.version == '3' ? 'agents' : 'environments' }}/{{ urlencode(options.env) }}/{{ options.version == '3' ? 'images/updates' : 'image-updates' }}/summary"
+    headers: {X-API-Key: "{{ options.key }}"}
+view:
+  - type: stats
+    items:
+      - {label: Running, value: "{{ containers.data.runningContainers }}"}
+      - {label: Stopped, value: "{{ containers.data.stoppedContainers }}"}
+      - {label: Images, value: "{{ images.data.totalImages }}"}
+      - {label: Updates, value: "{{ updates.data.imagesWithUpdates }}", color: "{{ (updates.data.imagesWithUpdates ?? 0) > 0 ? 'warn' : '' }}"}

@@ -1,0 +1,26 @@
+id: pihole
+name: Pi-hole
+description: DNS queries and blocking (Pi-hole 6)
+icon: pi-hole
+category: network
+size: {w: 4, h: 2}
+refresh: 30s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "http://pi.hole"}
+  - {key: password, label: Password, type: secret, help: An application password is enough}
+data:
+  auth:
+    url: "{{ options.url }}/api/auth"
+    json: {password: "{{ options.password }}"}
+    when: options.password != ""
+    cache: 4m
+  summary:
+    url: "{{ options.url }}/api/stats/summary"
+    headers: {X-FTL-SID: "{{ auth?.session?.sid ?? '' }}"}
+view:
+  - type: stats
+    items:
+      - {label: Queries, value: "{{ number(summary.queries.total) }}"}
+      - {label: Blocked, value: "{{ number(summary.queries.blocked) }}"}
+      - {label: Share, value: "{{ percent(summary.queries.percent_blocked, 1) }}"}
+      - {label: Clients, value: "{{ number(summary.clients.active) }}"}

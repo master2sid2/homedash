@@ -1,0 +1,60 @@
+id: mikrotik
+name: MikroTik
+description: Load, traffic and ports of a RouterOS 7 device
+icon: si:mikrotik
+category: network
+size: {w: 4, h: 3}
+refresh: 10s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "https://192.168.88.1", help: "RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget"}
+  - {key: username, label: User name, required: true, help: "A user of a group with the policies read, api and rest-api is enough; traffic also needs test"}
+  - {key: password, label: Password, type: secret}
+  - {key: interfaces, label: Traffic of interfaces, placeholder: "ether1,bridge", help: "Comma-separated names; empty = no traffic"}
+  - {key: ports, label: Show ports, type: bool, default: true}
+  - {key: insecure, label: Accept a self-signed certificate, type: bool, default: true}
+data:
+  sys:
+    url: "{{ options.url }}/rest/system/resource"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    insecure: "{{ options.insecure }}"
+  links:
+    when: options.ports
+    url: "{{ options.url }}/rest/interface"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    insecure: "{{ options.insecure }}"
+  health: # not every device has sensors: do not fail on them
+    url: "{{ options.url }}/rest/system/health"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    insecure: "{{ options.insecure }}"
+    full: true
+    cache: 1m
+  traffic:
+    when: options.interfaces != ""
+    url: "{{ options.url }}/rest/interface/monitor-traffic"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    json: {interface: "{{ replace(options.interfaces, ' ', '') }}", once: ""}
+    insecure: "{{ options.insecure }}"
+    full: true
+view:
+  - type: stats
+    items:
+      - {label: CPU, value: "{{ percent(sys['cpu-load']) }}"}
+      - {label: Memory, value: "{{ percent(100 - share(sys['free-memory'], sys['total-memory'])) }}"}
+      - label: Temperature
+        when: health.status == 200 && any(health.body, .name in ['temperature', 'cpu-temperature'])
+        value: "{{ find(health.body, .name in ['temperature', 'cpu-temperature']).value }}°"
+      - {label: Uptime, value: "{{ join(split(replace(replace(sys.uptime, 'w', 'w '), 'd', 'd '), ' ')[:2], ' ') }}"}
+  - type: list
+    when: options.interfaces != ""
+    each: "traffic.status == 200 ? traffic.body : []"
+    row:
+      label: "{{ item.name }}"
+      value: "↓ {{ bits(item['rx-bits-per-second']) }}/s   ↑ {{ bits(item['tx-bits-per-second']) }}/s"
+    empty: The device did not report traffic
+  - type: cells
+    when: options.ports
+    each: filter(links, .type in ['ether', 'sfp', 'wlan', 'wifi'])
+    row:
+      label: "{{ item.name }}"
+      note: "{{ item.comment ?? '' }}"
+      status: "{{ item.disabled == 'true' ? '' : item.running == 'true' ? 'good' : 'muted' }}"

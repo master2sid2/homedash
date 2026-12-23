@@ -1,0 +1,12 @@
+id: note
+name: Note
+description: Text with simple Markdown formatting
+icon: ui:sticky-note
+category: basics
+size: {w: 3, h: 2}
+options:
+  - {key: text, label: Text, type: textarea, help: "Markdown: **bold**, *italic*, `code`, lists, links"}
+view:
+  - type: text
+    format: markdown
+    text: "{{ options.text }}"

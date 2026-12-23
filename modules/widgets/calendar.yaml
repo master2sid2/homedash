@@ -1,0 +1,16 @@
+id: calendar
+name: Calendar
+description: Month view with your own dates
+icon: ui:calendar-days
+category: basics
+size: {w: 3, h: 4}
+options:
+  - key: events
+    label: Dates
+    type: list
+    fields:
+      - {key: date, label: Date, placeholder: "2027-01-31", required: true}
+      - {key: title, label: Name, required: true}
+view:
+  - type: calendar
+    events: options.events

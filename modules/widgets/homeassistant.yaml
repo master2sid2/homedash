@@ -1,0 +1,27 @@
+id: homeassistant
+name: Home Assistant
+description: State of the entities you choose
+icon: home-assistant
+category: home
+size: {w: 4, h: 2}
+refresh: 15s
+options:
+  - {key: url, label: Address, type: url, required: true, placeholder: "http://homeassistant.lan:8123"}
+  - {key: token, label: Long-lived access token, type: secret, required: true}
+  - key: entities
+    label: Entities
+    type: list
+    fields:
+      - {key: id, label: Entity ID, placeholder: sensor.living_room_temperature, required: true}
+      - {key: label, label: Name}
+data:
+  states:
+    url: "{{ options.url }}/api/states"
+    headers: {Authorization: "Bearer {{ options.token }}"}
+view:
+  - type: stats
+    each: options.entities
+    row:
+      label: "{{ let e = item.id; let s = find(states, .entity_id == e); (item.label ?? '') != '' ? item.label : s == nil ? item.id : s.attributes.friendly_name ?? item.id }}"
+      value: "{{ let e = item.id; let s = find(states, .entity_id == e); s == nil ? '?' : s.state + ((s.attributes.unit_of_measurement ?? '') == '' ? '' : ' ' + s.attributes.unit_of_measurement) }}"
+    empty: Add entities in the widget settings

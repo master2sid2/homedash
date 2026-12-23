@@ -1,0 +1,9 @@
+id: aurora
+kind: effect
+name: Aurora
+description: Slow curtains of light
+options:
+  - {key: color, label: Color, type: color, help: Empty = the accent color}
+  - {key: color2, label: Second color, type: color, default: "#2fd6b0"}
+  - {key: strength, label: Strength, type: range, default: 45, min: 5, max: 100, step: 5}
+  - {key: speed, label: Speed, type: range, default: 30, min: 0, max: 100, step: 5}

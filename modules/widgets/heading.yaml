@@ -1,0 +1,30 @@
+id: heading
+name: Heading
+description: A title that can hold other widgets and fold them away
+icon: ui:heading
+category: basics
+size: {w: 12, h: 1}
+header: hide
+container: true
+options:
+  - {key: text, label: Text, default: Section, required: true}
+  - {key: note, label: Description}
+  - {key: size, label: Font size, type: range, default: 20, min: 10, max: 96}
+  - key: align
+    label: Horizontal position
+    type: select
+    default: start
+    choices: [{value: start, label: Left}, {value: center, label: Center}, {value: end, label: Right}]
+  - key: valign
+    label: Vertical position
+    type: select
+    default: center
+    choices: [{value: start, label: Top}, {value: center, label: Middle}, {value: end, label: Bottom}]
+    help: With widgets inside, Bottom puts the title under them
+view:
+  - type: heading
+    text: "{{ options.text }}"
+    note: "{{ options.note }}"
+    size: "{{ options.size }}"
+    align: "{{ options.align }}"
+    valign: "{{ options.valign }}"

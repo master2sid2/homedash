@@ -1,0 +1,24 @@
+id: search
+name: Search
+description: Web search box with a selectable engine
+icon: ui:search
+category: basics
+size: {w: 6, h: 1}
+header: hide
+options:
+  - key: engine
+    label: Search engine
+    type: select
+    default: https://duckduckgo.com/?q=
+    choices:
+      - {value: "https://duckduckgo.com/?q=", label: DuckDuckGo}
+      - {value: "https://www.google.com/search?q=", label: Google}
+      - {value: "https://www.bing.com/search?q=", label: Bing}
+      - {value: "https://search.brave.com/search?q=", label: Brave}
+      - {value: "https://www.startpage.com/do/search?q=", label: Startpage}
+  - {key: custom, label: Own search address, type: url, placeholder: "https://searx.example/search?q=", help: Replaces the engine above; the query is added to the end}
+  - {key: placeholder, label: Hint text}
+view:
+  - type: search
+    src: "{{ options.custom != '' ? options.custom : options.engine }}"
+    text: "{{ options.placeholder }}"

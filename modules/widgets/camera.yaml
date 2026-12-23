@@ -1,0 +1,32 @@
+id: camera
+name: Camera
+description: Live picture of a camera or NVR over RTSP
+icon: ui:cctv
+category: home
+size: {w: 4, h: 3}
+header: hide
+refresh: 0s
+options:
+  - {key: url, label: Stream address, type: url, required: true, placeholder: "rtsp://nvr.lan:554/Streaming/Channels/102", help: "Take the second (sub) stream, it needs far less power. Hikvision: /Streaming/Channels/102 is camera 1, /202 camera 2. Dahua: /cam/realmonitor?channel=1&subtype=1. MJPEG and HLS addresses work too"}
+  - {key: user, label: User name}
+  - {key: password, label: Password, type: secret}
+  - {key: name, label: Caption}
+  - {key: fps, label: Frames per second, type: range, default: 5, min: 1, max: 15}
+  - {key: width, label: Picture width, type: select, default: "640", choices: [{value: "320"}, {value: "640"}, {value: "960"}, {value: "1280"}, {value: "1920"}]}
+  - {key: fit, label: Fit, type: select, default: cover, choices: [{value: cover, label: Fill}, {value: contain, label: Whole picture}]}
+  - {key: transport, label: Transport, type: select, default: tcp, choices: [{value: tcp, label: TCP}, {value: udp, label: UDP}]}
+data:
+  camera:
+    source: camera
+    args:
+      url: "{{ options.url }}"
+      user: "{{ options.user }}"
+      password: "{{ options.password }}"
+      transport: "{{ options.transport }}"
+      fps: "{{ float(options.fps) }}"
+      width: "{{ float(options.width) }}"
+view:
+  - type: image
+    src: "{{ camera.stream }}"
+    label: "{{ options.name }}"
+    fit: "{{ options.fit }}"

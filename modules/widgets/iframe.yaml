@@ -1,0 +1,11 @@
+id: iframe
+name: Embedded page
+description: Another web page inside a frame
+icon: ui:app-window
+category: basics
+size: {w: 6, h: 4}
+options:
+  - {key: src, label: Address, type: url, required: true, help: The page must allow being embedded}
+view:
+  - type: iframe
+    src: "{{ options.src }}"

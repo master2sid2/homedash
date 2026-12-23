@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Status}} · HomeDash</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<main class="error-page">
+<p class="error-code">{{.Status}}</p>
+<h1>{{.Title}}</h1>
+<p>{{.Text}}</p>
+<p class="row"><a class="btn primary" href="/">{{.Home}}</a>{{if .CanRetry}} <a class="btn" href="">{{.Retry}}</a>{{end}}</p>
+{{if .RequestID}}<p class="mono dim">{{.RequestID}}</p>{{end}}
+</main>
+</body>
+</html>
