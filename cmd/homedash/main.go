@@ -361,17 +361,26 @@ func firstPage(ctx context.Context, st *store.Store) error {
 	if err != nil || len(pages) > 0 {
 		return err
 	}
-	item := func(widget string, x, y, w, h int, o map[string]any) board.Item {
-		return board.Item{ID: board.NewID(), Widget: widget, X: x, Y: y, W: w, H: h, Options: o}
-	}
-	p := board.Page{Title: "Home", Slug: "home", Icon: "ui:house", Grid: board.DefaultGrid(), Items: []board.Item{
-		item("clock", 0, 0, 4, 2, map[string]any{}),
-		item("search", 4, 0, 8, 1, map[string]any{}),
-		item("system", 0, 2, 4, 4, map[string]any{}),
-	}}
+	p := defaultPage()
 	if err := p.Validate(); err != nil {
 		return err
 	}
 	_, err = st.CreatePage(ctx, p)
 	return err
+}
+
+// defaultPage is a start page that works without any settings.
+func defaultPage() board.Page {
+	item := func(widget string, x, y, w, h int, align string, o map[string]any) board.Item {
+		return board.Item{ID: board.NewID(), Widget: widget, X: x, Y: y, W: w, H: h, Style: board.ItemStyle{Align: align}, Options: o}
+	}
+	grid := board.DefaultGrid()
+	grid.Rows = []string{"23px", "23px", "84px", "84px", "61px", "84px", "84px", "84px", "84px"}
+	return board.Page{Title: "Home", Slug: "home", Icon: "ui:house", Grid: grid, Items: []board.Item{
+		item("search", 0, 0, 12, 2, "center", map[string]any{}),
+		item("calendar", 0, 2, 2, 3, "", map[string]any{}),
+		item("clock", 2, 2, 6, 3, "center", map[string]any{}),
+		item("weather", 8, 2, 4, 3, "", map[string]any{"city": "Berlin"}),
+		item("feed", 0, 5, 12, 2, "", map[string]any{"url": "https://selfh.st/rss/"}),
+	}}
 }
