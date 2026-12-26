@@ -1,0 +1,29 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps and a screenshot help. Remove passwords, tokens and private addresses.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is under the name of the board, or run `homedash version`.
+      placeholder: v0.1.2
+    validations:
+      required: true
+  - type: input
+    id: widget
+    attributes:
+      label: Widget and version of the service, if it is about one
+      placeholder: Proxmox VE 9.1
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      render: text

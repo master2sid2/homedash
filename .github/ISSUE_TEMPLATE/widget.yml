@@ -1,0 +1,22 @@
+name: Widget wish
+description: A service that should have a widget
+labels: [enhancement]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: Name and link
+    validations:
+      required: true
+  - type: textarea
+    id: show
+    attributes:
+      label: What should it show?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: API
+      description: Link to the documentation or a sample answer, without private data. This is what speeds things up most.

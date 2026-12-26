@@ -9,6 +9,10 @@
 
 ![HomeDash: services, Proxmox, Portainer, Jellyfin, weather and a calendar on one page](docs/screenshots/board.png)
 
+Building a page takes a mouse and half a minute:
+
+![Cutting the grid, dragging a calendar in, moving and resizing widgets, saving](docs/screenshots/editor.gif)
+
 There are plenty of good dashboards, and I used them. What I kept missing was simple: I want to *see* the
 page while I build it. Not edit a config, reload, count columns and edit again, but open the
 board, press **Edit** and put things where they belong. So this is the dashboard the way I would like it:
@@ -42,7 +46,7 @@ If that sounds like your idea of a dashboard as well, welcome.
   </tr>
 </table>
 
-*Screenshots with made-up data.*
+*All pictures show made-up data.*
 
 ## Quick start
 
@@ -94,7 +98,7 @@ view:
       - {label: Beans, value: "{{ percent(status.beans) }}"}
 ```
 
-The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through a first widget step by step. The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
 `/api/docs/modules`. Plugins add data sources (your own program) and animated backgrounds.
 
 Some widgets were written from the documentation of the service rather than against a running copy. If one shows an error, please
