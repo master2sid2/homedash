@@ -21,7 +21,7 @@ const (
 	MaxRows    = 60
 	MaxItems   = 300
 
-	maxFields = 60 // of one widget
+	maxFields = 60 // or blocks, of one widget
 )
 
 // Grid is the sliced canvas of a page. Tracks are CSS sizes: "1fr", "240px"
@@ -67,6 +67,7 @@ type ItemStyle struct {
 	Fold    string `json:"fold"`    // "" = cannot be folded, open, closed (initial state); containers: "" = open, locked = cannot be folded
 	Scale   string `json:"scale"`   // "", fit = shrink the content instead of scrolling
 
+	Blocks []string `json:"blocks,omitempty"` // blocks to show, in this order; empty = all
 	Fields []string `json:"fields,omitempty"` // values to show, in this order; empty = all
 }
 
@@ -305,11 +306,13 @@ func (pg *Page) Validate() error {
 		oneOf(&p, name+".style.density", it.Style.Density, "", "normal", "compact")
 		oneOf(&p, name+".style.fold", it.Style.Fold, "", "open", "closed", "locked")
 		oneOf(&p, name+".style.scale", it.Style.Scale, "", "fit")
-		if len(it.Style.Fields) > maxFields {
-			p.add("%s.style.fields: at most %d", name, maxFields)
-		}
-		for _, f := range it.Style.Fields {
-			maxLen(&p, name+".style.fields", f, 120)
+		for key, ids := range map[string][]string{"blocks": it.Style.Blocks, "fields": it.Style.Fields} {
+			if len(ids) > maxFields {
+				p.add("%s.style.%s: at most %d", name, key, maxFields)
+			}
+			for _, id := range ids {
+				maxLen(&p, name+".style."+key, id, 120)
+			}
 		}
 		if it.Style.Accent != "" && !ValidColor(it.Style.Accent) {
 			p.add("%s.style.accent: not a hex colour", name)

@@ -6,7 +6,7 @@ category: network
 size: {w: 4, h: 3}
 refresh: 10s
 options:
-  - {key: url, label: Address, type: url, required: true, placeholder: "https://192.168.88.1", help: "RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget"}
+  - {key: url, label: Address, type: url, required: true, placeholder: "https://192.168.88.1", help: "RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget. Voltage is a dash when the device has no such sensor"}
   - {key: username, label: User name, required: true, help: "A user of a group with the policies read, api and rest-api is enough; traffic also needs test"}
   - {key: password, label: Password, type: secret}
   - {key: interfaces, label: Traffic of interfaces, placeholder: "ether1,bridge", help: "Comma-separated names; empty = no traffic"}
@@ -35,6 +35,11 @@ data:
     json: {interface: "{{ replace(options.interfaces, ' ', '') }}", once: ""}
     insecure: "{{ options.insecure }}"
     full: true
+  leases:
+    url: "{{ options.url }}/rest/ip/dhcp-server/lease"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    insecure: "{{ options.insecure }}"
+    cache: 1m
 view:
   - type: stats
     items:
@@ -44,14 +49,28 @@ view:
         when: health.status == 200 && any(health.body, .name in ['temperature', 'cpu-temperature'])
         value: "{{ find(health.body, .name in ['temperature', 'cpu-temperature']).value }}°"
       - {label: Uptime, value: "{{ join(split(replace(replace(sys.uptime, 'w', 'w '), 'd', 'd '), ' ')[:2], ' ') }}"}
+      - {label: Free space, hidden: true, value: "{{ bytes(sys['free-hdd-space']) }}"}
+      - {label: Cores, hidden: true, value: "{{ sys['cpu-count'] }}"}
+      - {label: DHCP clients, hidden: true, value: "{{ count(leases, .status == 'bound') }}"}
+      - label: Voltage # many devices have no such sensor
+        hidden: true
+        value: "{{ let v = health.status == 200 ? find(health.body, .name endsWith 'voltage') : nil; v == nil ? '—' : v.value + ' V' }}"
+      - {label: Version, hidden: true, value: "{{ split(sys.version, ' ')[0] }}"}
+      - {label: Model, hidden: true, value: "{{ sys['board-name'] }}"}
   - type: list
-    when: options.interfaces != ""
-    each: "traffic.status == 200 ? traffic.body : []"
+    name: Traffic
+    when: options.interfaces != "" && traffic.status == 200
+    each: traffic.body
     row:
       label: "{{ item.name }}"
       value: "↓ {{ bits(item['rx-bits-per-second']) }}/s   ↑ {{ bits(item['tx-bits-per-second']) }}/s"
     empty: The device did not report traffic
+  - type: text
+    name: Traffic
+    when: options.interfaces != "" && traffic.status != 200
+    text: "The device refused to report traffic. Check the names of the interfaces and that the group of the user has the policy test"
   - type: cells
+    name: Ports
     when: options.ports
     each: filter(links, .type in ['ether', 'sfp', 'wlan', 'wifi'])
     row:

@@ -158,11 +158,21 @@ pictures: `{type: image, src: "{{ cam.stream }}"}`.
 
 Entries are given one by one in `items:` or generated with `each:` + `row:`
 (and `limit:`, `empty:`). Entry fields:
-`label value note icon image href status color percent group when`.
+`label value note icon image href status color percent group when hidden`.
 `status` is `good`, `warn`, `bad` or `muted`; `color` is one of these, `accent` or `#rrggbb`.
-Every block takes `when:`.
+Every block takes `when:`, `name:` and `hidden:`.
 
-There is no limit on the number of entries. In the settings of a placed widget everyone can hide the entries of
+In the settings of a placed widget everyone can move and hide its blocks, so give a block a `name:` that says what it
+shows (`name: Disks`); without one it is listed by its type. Blocks with the same name are variants of one, for
+example two with opposite `when:` conditions, and move together. A block whose
+`when:` starts with an option (`options.list`, `options.names != ""`, `options.top > 0`) is listed
+as off while that option is, and its eye turns the option on.
+
+Offer more than you show: with `hidden: true` a block or an entry of `items:` is off until somebody turns it on in
+the settings of the widget. A request that nothing on the screen uses is not sent, so an extra value may have a
+request of its own.
+
+There is no limit on the number of entries. In the same settings everyone can hide the entries of
 `items:` and change their order (`stats`, `list`, `cells`, `progress`, `gauge`), so show what is useful and leave
 the choice to the reader. An entry is remembered by its English `label`; one with an expression in the label always stays.
 

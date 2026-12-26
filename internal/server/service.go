@@ -202,7 +202,7 @@ func (s *Service) RenderItem(ctx context.Context, pageID int64, itemID, lang str
 		if !ok {
 			return render.Result{}, fmt.Errorf("%w: %s", module.ErrNotFound, it.Widget)
 		}
-		return s.Engine.Render(ctx, w.WithFields(it.Style.Fields), board.RevealOptions(it.Options), lang, false), nil
+		return s.Engine.Render(ctx, w.Arrange(it.Style.Blocks, it.Style.Fields), board.RevealOptions(it.Options), lang, false), nil
 	}
 	return render.Result{}, store.ErrNotFound
 }

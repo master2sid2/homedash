@@ -29,5 +29,9 @@ view:
     items:
       - {label: Running, value: "{{ containers.data.runningContainers }}"}
       - {label: Stopped, value: "{{ containers.data.stoppedContainers }}"}
+      - {label: Total, hidden: true, value: "{{ containers.data.totalContainers }}"}
       - {label: Images, value: "{{ images.data.totalImages }}"}
       - {label: Updates, value: "{{ updates.data.imagesWithUpdates }}", color: "{{ (updates.data.imagesWithUpdates ?? 0) > 0 ? 'warn' : '' }}"}
+      - {label: Images in use, hidden: true, value: "{{ images.data.imagesInuse }}"}
+      - {label: Unused images, hidden: true, value: "{{ images.data.imagesUnused }}"}
+      - {label: Size of images, hidden: true, value: "{{ bytes(images.data.totalImageSize) }}"}

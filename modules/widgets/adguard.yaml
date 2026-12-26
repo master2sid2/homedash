@@ -13,6 +13,13 @@ data:
   stats:
     url: "{{ options.url }}/control/stats"
     headers: {Authorization: "{{ options.username == '' ? '' : basic(options.username, options.password) }}"}
+  status:
+    url: "{{ options.url }}/control/status"
+    headers: {Authorization: "{{ options.username == '' ? '' : basic(options.username, options.password) }}"}
+  lists:
+    url: "{{ options.url }}/control/filtering/status"
+    headers: {Authorization: "{{ options.username == '' ? '' : basic(options.username, options.password) }}"}
+    cache: 10m
 view:
   - type: stats
     items:
@@ -20,3 +27,26 @@ view:
       - {label: Blocked, value: "{{ number(stats.num_blocked_filtering) }}"}
       - {label: Share, value: "{{ percent(share(stats.num_blocked_filtering, stats.num_dns_queries) ?? 0, 1) }}"}
       - {label: Latency, value: "{{ number(stats.avg_processing_time * 1000, 0) }} ms"}
+      - {label: Harmful, hidden: true, value: "{{ number(stats.num_replaced_safebrowsing) }}"}
+      - {label: Parental control, hidden: true, value: "{{ number(stats.num_replaced_parental) }}"}
+      - {label: Safe search, hidden: true, value: "{{ number(stats.num_replaced_safesearch) }}"}
+      - {label: Protection, hidden: true, value: "{{ status.protection_enabled ? '✓' : '✕' }}", color: "{{ status.protection_enabled ? 'good' : 'bad' }}"}
+      - {label: Rules, hidden: true, value: "{{ number(sum(filter(lists.filters ?? [], .enabled), .rules_count ?? 0)) }}"}
+  - type: chart
+    name: Queries chart
+    hidden: true
+    kind: bar
+    label: Queries
+    values: stats.dns_queries
+  - type: list
+    name: Top blocked
+    hidden: true
+    each: stats.top_blocked_domains ?? []
+    limit: 8
+    row: {label: "{{ keys(item)[0] }}", value: "{{ number(values(item)[0]) }}"}
+  - type: list
+    name: Top clients
+    hidden: true
+    each: stats.top_clients ?? []
+    limit: 8
+    row: {label: "{{ keys(item)[0] }}", value: "{{ number(values(item)[0]) }}"}

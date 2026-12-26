@@ -208,6 +208,7 @@ func (s *Server) renderDraft(w http.ResponseWriter, r *http.Request) (any, error
 		Widget  string         `json:"widget"`
 		Options map[string]any `json:"options"`
 		Fields  []string       `json:"fields"`
+		Blocks  []string       `json:"blocks"`
 	}
 	if err := readJSON(w, r, &in); err != nil {
 		return nil, err
@@ -220,28 +221,28 @@ func (s *Server) renderDraft(w http.ResponseWriter, r *http.Request) (any, error
 	if err != nil {
 		return nil, err
 	}
-	return s.Service.Engine.Render(r.Context(), def.WithFields(in.Fields), opts, langOf(r), false), nil
+	return s.Service.Engine.Render(r.Context(), def.Arrange(in.Blocks, in.Fields), opts, langOf(r), false), nil
 }
 
 type widgetInfo struct {
-	ID          string           `json:"id"`
-	Name        string           `json:"name"`
-	Description string           `json:"description"`
-	Icon        string           `json:"icon"`
-	Category    string           `json:"category"`
-	Author      string           `json:"author,omitempty"`
-	Size        module.Size      `json:"size"`
-	Header      string           `json:"header,omitempty"`
-	Container   bool             `json:"container,omitempty"`
-	Options     []module.Option  `json:"options"`
-	Builtin     bool             `json:"builtin"`
-	Fields      [][]module.Field `json:"fields"` // values that can be hidden and moved, by part of the widget
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	Icon        string          `json:"icon"`
+	Category    string          `json:"category"`
+	Author      string          `json:"author,omitempty"`
+	Size        module.Size     `json:"size"`
+	Header      string          `json:"header,omitempty"`
+	Container   bool            `json:"container,omitempty"`
+	Options     []module.Option `json:"options"`
+	Builtin     bool            `json:"builtin"`
+	Blocks      []module.Part   `json:"blocks"` // can be hidden and moved, as can the values in them
 }
 
 func infoOf(w *module.Widget, lang string, dict map[string]string) widgetInfo {
-	fields := w.LocalFields(lang, dict)
+	parts := w.LocalParts(lang, dict)
 	w = w.Localize(lang, dict)
-	return widgetInfo{w.ID, w.Name, w.Description, w.Icon, w.Category, w.Author, w.Size, w.Header, w.Container, w.Options, w.Builtin, fields}
+	return widgetInfo{w.ID, w.Name, w.Description, w.Icon, w.Category, w.Author, w.Size, w.Header, w.Container, w.Options, w.Builtin, parts}
 }
 
 func (s *Server) getWidgets(_ http.ResponseWriter, r *http.Request) (any, error) {

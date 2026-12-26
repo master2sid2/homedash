@@ -22,7 +22,12 @@ view:
     items:
       - {label: Running, value: "{{ docker.running }}"}
       - {label: Stopped, value: "{{ docker.stopped }}"}
+      - {label: Total, hidden: true, value: "{{ docker.total }}"}
+      - {label: Unhealthy, hidden: true, value: "{{ count(docker.containers, .health == 'unhealthy') }}", color: "{{ any(docker.containers, .health == 'unhealthy') ? 'bad' : '' }}"}
+      - {label: Restarting, hidden: true, value: "{{ count(docker.containers, .state == 'restarting') }}"}
+      - {label: Stacks, hidden: true, value: "{{ len(uniq(filter(map(docker.containers, .stack), # != ''))) }}"}
   - type: list
+    name: Containers
     each: filter(docker.containers, (options.stopped || .state == "running") && lower(.name) contains lower(options.filter))
     row:
       label: "{{ item.name }}"

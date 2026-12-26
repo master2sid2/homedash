@@ -475,7 +475,8 @@ export class Editor {
     const cur = () => this.page.items.find((i) => i.id === id);
     const set = (k) => (v) => this.patchItem(id, { [k]: v }, k + id);
     const style = (k) => (v) => this.patchItem(id, { style: { ...cur().style, [k]: v } }, `style${k}${id}`);
-    const later = debounce((v) => { if (cur()) this.patchItem(id, { options: v }, `opt${id}`); }, 350);
+    const later = debounce((v) => { if (!cur()) return; this.patchItem(id, { options: v }, `opt${id}`); this.redrawBlocks?.(); }, 350);
+    this.redrawBlocks = null;
     const place = (k, min, max) => field(t(`editor.pos_${k}`), numberInput(it[k] + (k === 'x' || k === 'y' ? 1 : 0), (v) => {
       if (v === null) return;
       const r = { ...cur(), [k]: v - (k === 'x' || k === 'y' ? 1 : 0) };
@@ -502,7 +503,7 @@ export class Editor {
         toggle(t('box.lock'), it.style.fold === 'locked', (v) => { style('fold')(v ? 'locked' : ''); this.drawSide(); }),
         it.style.fold !== 'locked' && toggle(t('box.closed'), it.style.fold === 'closed', (v) => style('fold')(v ? 'closed' : ''))),
       info?.options.length ? this.section(t('editor.settings'), optionForm(info.options, it.options, later)) : null,
-      info?.fields?.flat().length > 1 ? this.section(t('editor.fields'), this.fieldLists(info.fields, it.style.fields || [], style('fields'))) : null,
+      info?.blocks?.length > 1 || info?.blocks?.[0]?.fields?.length > 1 ? this.section(t(info.blocks.length > 1 ? 'editor.blocks' : 'editor.fields'), this.blockLists(info, it.style, style, cur)) : null,
       !box && this.section(t('editor.header'),
         field(t('editor.title'), textInput(it.title, set('title'), { placeholder: info?.name || '', maxlength: 120 })),
         field(t('editor.icon'), iconInput(it.icon, set('icon'))),
@@ -519,48 +520,94 @@ export class Editor {
     ];
   }
 
-  // fieldLists lets the values of a widget be hidden and moved, one list for
-  // each part of the widget.
-  fieldLists(groups, chosen, set) {
-    const off = new Set(chosen.length ? groups.flat().map((f) => f.id).filter((id) => !chosen.includes(id)) : []);
-    const place = (f) => { const i = chosen.indexOf(f.id); return i < 0 ? chosen.length : i; };
-    const lists = groups.map((g) => {
-      const list = h('div', { class: 'rows sort-list' });
-      const change = () => { save(); lists.forEach((l) => l.update()); };
-      const before = () => [...list.children];
-      let kept = [];
-      for (const f of [...g].sort((a, b) => place(a) - place(b))) {
-        const move = (d) => {
-          const other = d < 0 ? el.previousElementSibling : el.nextElementSibling, focus = document.activeElement;
-          if (!other) return;
-          glide(list, () => (d < 0 ? other.before(el) : other.after(el)), el);
-          focus?.focus();
-          change();
-        };
-        const eye = iconBtn('', 'eye', () => { if (!off.delete(f.id)) off.add(f.id); change(); }, 'small');
-        const up = iconBtn(t('form.up'), 'arrow-up', () => move(-1), 'small'), down = iconBtn(t('form.down'), 'arrow-down', () => move(1), 'small');
-        const el = h('div', { class: 'row-item', dataset: { id: f.id } }, h('div', { class: 'row-head' }, h('span', { class: 'sort-grip', title: t('page.drag'), 'aria-hidden': 'true' }, ico('grip-vertical', 16)), h('span', { class: 'row-name' }, f.label), g.length > 1 && [up, down], eye));
-        el.addEventListener('pointerdown', (e) => { kept = before(); grab(e, list, el, { drop: change, cancel: () => glide(list, () => list.append(...kept)) }); });
-        el.update = () => {
-          const hidden = off.has(f.id), label = t(hidden ? 'field.show' : 'field.hide', { name: f.label });
-          el.classList.toggle('off', hidden);
-          fill(eye, ico(hidden ? 'eye-off' : 'eye'));
-          eye.title = label;
-          eye.setAttribute('aria-label', label);
-          eye.disabled = !hidden && off.size === groups.flat().length - 1; // one always stays
-          up.disabled = !el.previousElementSibling;
-          down.disabled = !el.nextElementSibling;
-        };
-        list.append(el);
-      }
-      return { list, update: () => before().forEach((el) => el.update()) };
-    });
-    const save = () => {
-      const all = lists.flatMap((l) => [...l.list.children].map((el) => el.dataset.id)), shown = all.filter((id) => !off.has(id));
-      set(shown.join('\n') === groups.flat().map((f) => f.id).join('\n') ? undefined : shown);
+  // blockLists lets the blocks of a widget and the values in them be hidden and
+  // moved. The values of a block are folded into its row; a widget of one block
+  // shows only them. A block that an option switches on follows that option.
+  blockLists(info, chosen, set, cur) {
+    const parts = info.blocks;
+    const fields = parts.flatMap((p) => p.fields || []);
+    const store = (key, all, shown) => set(key)(shown.join('\n') === all.filter((x) => !x.hidden).map((x) => x.id).join('\n') ? undefined : shown);
+    const values = new Map();
+    const save = () => store('fields', fields, [...values.values()].flatMap((l) => l.shown()));
+    for (const p of parts) values.set(p.id, this.orderList(p.fields || [], chosen.fields || [], save));
+    const inside = (p) => p.fields?.length > 1 && values.get(p.id).el;
+    if (parts.length < 2) return [inside(parts[0]), h('p', { class: 'help' }, t('editor.fields_help'))];
+    const switched = (p) => {
+      const at = info.options.findIndex((o) => o.key === p.option), o = info.options[at];
+      if (!o) return {};
+      const on = () => { const v = cur()?.options?.[o.key] ?? o.default; return !!v && v !== '0'; };
+      const put = (v) => { this.patchItem(cur().id, { options: { ...cur().options, [o.key]: v } }); this.drawSide(); };
+      return {
+        off: () => !on(),
+        turnOn: () => {
+          if (o.type === 'bool') put(true);
+          else if (o.default) put(o.default);
+          else {
+            toast(t('editor.block_needs', { name: o.label }));
+            this.side.querySelector('.panel-section .form')?.children[at]?.querySelector('input, select, textarea')?.focus();
+          }
+        },
+        turnOff: o.type === 'bool' && (() => put(false)),
+      };
     };
-    lists.forEach((l) => l.update());
-    return [lists.map((l) => l.list), h('p', { class: 'help' }, t('editor.fields_help'))];
+    const blocks = this.orderList(parts.map((p) => ({ ...p, label: p.label || t(`studio.b_${p.type}`), by: switched(p) })), chosen.blocks || [], () => store('blocks', parts, blocks.shown()), inside);
+    this.redrawBlocks = blocks.update;
+    return [blocks.el, h('p', { class: 'help' }, t('editor.blocks_help'))];
+  }
+
+  // orderList draws rows that can be hidden and moved; `body` gives what unfolds
+  // under a row. shown() returns the ids of the visible rows in their order; one
+  // that is off only by its option (`by`) keeps its place there.
+  orderList(entries, chosen, change, body) {
+    chosen = chosen.filter((id) => entries.some((e) => e.id === id));
+    const el = h('div', { class: 'rows sort-list' }), off = new Set(entries.filter((e) => (chosen.length ? !chosen.includes(e.id) : e.hidden)).map((e) => e.id));
+    const place = (e) => { const i = chosen.indexOf(e.id); return i < 0 ? chosen.length : i; };
+    const update = () => rows.forEach((r) => r.update());
+    const changed = () => { update(); change(); };
+    const rows = [...entries].sort((a, b) => place(a) - place(b)).map((e) => {
+      const more = body?.(e) || null;
+      const move = (d) => {
+        const other = d < 0 ? row.previousElementSibling : row.nextElementSibling, focus = document.activeElement;
+        if (!other) return;
+        glide(el, () => (d < 0 ? other.before(row) : other.after(row)), row);
+        focus?.focus();
+        changed();
+      };
+      const unfold = () => {
+        const open = row.classList.toggle('open');
+        inner.hidden = !open;
+        fold.setAttribute('aria-expanded', String(open));
+        fill(fold, ico(open ? 'chevron-down' : 'chevron-right', 15));
+      };
+      const fold = more && iconBtn(t('editor.block_values', { name: e.label }), 'chevron-right', unfold, 'small'), inner = more && h('div', { class: 'row-body', hidden: true }, more);
+      fold?.setAttribute('aria-expanded', 'false');
+      const hiddenNow = () => off.has(e.id) || !!e.by?.off?.();
+      const eye = iconBtn('', 'eye', () => {
+        const show = hiddenNow();
+        if (show ? off.delete(e.id) : !e.by?.turnOff) { if (!show) off.add(e.id); changed(); }
+        if (show && e.by?.off?.()) e.by.turnOn();
+        else if (!show && e.by?.turnOff) e.by.turnOff();
+      }, 'small');
+      const up = iconBtn(t('form.up'), 'arrow-up', () => move(-1), 'small'), down = iconBtn(t('form.down'), 'arrow-down', () => move(1), 'small');
+      const head = h('div', { class: 'row-head' }, h('span', { class: 'sort-grip', title: t('page.drag'), 'aria-hidden': 'true' }, ico('grip-vertical', 16)), h('span', { class: 'row-name' }, e.label), fold, up, down, eye);
+      const row = h('div', { class: 'row-item', dataset: { id: e.id } }, head, inner);
+      head.addEventListener('pointerdown', (ev) => { const kept = [...el.children]; grab(ev, el, row, { drop: changed, cancel: () => glide(el, () => el.append(...kept)) }); });
+      if (more) head.addEventListener('click', (ev) => { if (!row.dataset.dragged && !ev.target.closest('button')) unfold(); });
+      row.update = () => {
+        const hidden = hiddenNow(), label = t(hidden ? 'field.show' : 'field.hide', { name: e.label });
+        row.classList.toggle('off', hidden);
+        fill(eye, ico(hidden ? 'eye-off' : 'eye'));
+        eye.title = label;
+        eye.setAttribute('aria-label', label);
+        eye.disabled = !hidden && entries.filter((x) => !off.has(x.id) && !x.by?.off?.()).length < 2; // one always stays
+        up.disabled = !row.previousElementSibling;
+        down.disabled = !row.nextElementSibling;
+      };
+      return row;
+    });
+    el.append(...rows);
+    update();
+    return { el, update, shown: () => [...el.children].map((r) => r.dataset.id).filter((id) => !off.has(id)) };
   }
 
   libraryPanel() {

@@ -8,7 +8,7 @@ import { openSettings } from './settings.js';
 
 const app = document.getElementById('app');
 const root = document.documentElement;
-let board = null, editor = null, page = null;
+let board = null, editor = null, page = null, scripts = '';
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } } };
 const darkMedia = matchMedia('(prefers-color-scheme: dark)');
@@ -35,6 +35,9 @@ async function loadModules() {
 }
 async function loadState() {
   const s = await api('GET', '/api/state');
+  // After an update of the server this page still runs the old scripts.
+  if (!scripts) scripts = s.version;
+  else if (scripts !== s.version && !editor && !document.querySelector('dialog[open]')) location.reload();
   Object.assign(state, { settings: s.settings, pages: s.pages, readOnly: s.read_only, languages: s.languages, version: s.version });
 }
 
@@ -109,11 +112,11 @@ async function modulesChanged() {
   if (editor) editor.refreshModules(); else draw();
 }
 
-function listen() {
-  let lost = false;
+function listen(lost = false) {
   const es = new EventSource('/api/events');
   es.onopen = () => { if (lost) { lost = false; if (!editor) refresh(); } };
-  es.onerror = () => { lost = true; };
+  // A proxy that answers with an error page ends the retries of the browser.
+  es.onerror = () => { lost = true; if (es.readyState === EventSource.CLOSED) setTimeout(listen, 5000, true); };
   es.onmessage = async (m) => {
     const e = JSON.parse(m.data);
     if (e.client === clientId) return;

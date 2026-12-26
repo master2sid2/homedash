@@ -19,21 +19,46 @@ data:
     when: trim(options.env) != ""
     url: "{{ options.url }}/api/endpoints/{{ urlencode(trim(options.env)) }}/docker/containers/json?all=1"
     headers: {X-API-Key: "{{ options.key }}"}
+  every: # all environments, next to the containers of one
+    when: trim(options.env) != ""
+    url: "{{ options.url }}/api/endpoints"
+    headers: {X-API-Key: "{{ options.key }}"}
+  images:
+    when: trim(options.env) != ""
+    url: "{{ options.url }}/api/endpoints/{{ urlencode(trim(options.env)) }}/docker/images/json"
+    headers: {X-API-Key: "{{ options.key }}"}
+    cache: 1m
+  volumes:
+    when: trim(options.env) != ""
+    url: "{{ options.url }}/api/endpoints/{{ urlencode(trim(options.env)) }}/docker/volumes"
+    headers: {X-API-Key: "{{ options.key }}"}
+    cache: 1m
 view:
   - type: stats
-    when: containers == nil
+    when: trim(options.env) == ""
     items:
       - {label: Running, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].RunningContainerCount ?? 0) }}"}
       - {label: Stopped, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].StoppedContainerCount ?? 0) }}"}
       - {label: Environments, value: "{{ count(envs, (.Status ?? 1) == 1) }}/{{ len(envs) }}"}
+      - {label: Unhealthy, hidden: true, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].UnhealthyContainerCount ?? 0) }}"}
+      - {label: Stacks, hidden: true, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].StackCount ?? 0) }}"}
+      - {label: Images, hidden: true, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].ImageCount ?? 0) }}"}
+      - {label: Volumes, hidden: true, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), .Snapshots[0].VolumeCount ?? 0) }}"}
+      - {label: Total, hidden: true, value: "{{ sum(filter(envs, len(.Snapshots ?? []) > 0), (.Snapshots[0].RunningContainerCount ?? 0) + (.Snapshots[0].StoppedContainerCount ?? 0)) }}"}
   - type: stats
-    when: containers != nil
+    when: trim(options.env) != ""
     items:
       - {label: Running, value: "{{ count(containers, .State == 'running') }}"}
       - {label: Stopped, value: "{{ count(containers, .State != 'running') }}"}
       - {label: Total, value: "{{ len(containers) }}"}
+      - {label: Unhealthy, hidden: true, value: "{{ count(containers, .Status contains 'unhealthy') }}"}
+      - {label: Stacks, hidden: true, value: "{{ len(uniq(filter(map(containers, .Labels?.['com.docker.compose.project'] ?? ''), # != ''))) }}"}
+      - {label: Environments, hidden: true, value: "{{ count(every, (.Status ?? 1) == 1) }}/{{ len(every) }}"}
+      - {label: Images, hidden: true, value: "{{ len(images) }}"}
+      - {label: Volumes, hidden: true, value: "{{ len(volumes.Volumes ?? []) }}"}
   - type: list
-    when: options.list && containers == nil
+    name: Containers
+    when: options.list && trim(options.env) == ""
     each: envs
     row:
       label: "{{ item.Name }}"
@@ -41,10 +66,39 @@ view:
       status: "{{ (item.Status ?? 1) != 1 ? 'bad' : any(item.Snapshots ?? [], (.UnhealthyContainerCount ?? 0) > 0) ? 'warn' : 'good' }}"
     empty: No environments
   - type: list
-    when: options.list && containers != nil
+    name: Containers
+    when: options.list && trim(options.env) != ""
     each: sortBy(containers, .Names[0])
     row:
       label: "{{ trimPrefix(item.Names[0], '/') }}"
       note: "{{ item.Status }}"
       status: "{{ item.Status contains 'unhealthy' ? 'bad' : item.State == 'running' ? 'good' : item.State == 'restarting' ? 'warn' : 'muted' }}"
     empty: No containers
+  - type: list
+    name: Images
+    hidden: true
+    when: trim(options.env) == ""
+    each: envs
+    row: {label: "{{ item.Name }}", value: "{{ len(item.Snapshots ?? []) > 0 ? item.Snapshots[0].ImageCount ?? 0 : '' }}"}
+    empty: No environments
+  - type: list
+    name: Images
+    hidden: true
+    when: trim(options.env) != ""
+    each: sortBy(images, .Size ?? 0, "desc")
+    row: {label: "{{ len(item.RepoTags ?? []) > 0 ? item.RepoTags[0] : trimPrefix(item.Id, 'sha256:')[:12] }}", value: "{{ bytes(item.Size ?? 0) }}"}
+    empty: No images
+  - type: list
+    name: Volumes
+    hidden: true
+    when: trim(options.env) == ""
+    each: envs
+    row: {label: "{{ item.Name }}", value: "{{ len(item.Snapshots ?? []) > 0 ? item.Snapshots[0].VolumeCount ?? 0 : '' }}"}
+    empty: No environments
+  - type: list
+    name: Volumes
+    hidden: true
+    when: trim(options.env) != ""
+    each: sortBy(volumes.Volumes ?? [], .Name)
+    row: {label: "{{ item.Name }}", value: "{{ item.Driver }}"}
+    empty: No volumes

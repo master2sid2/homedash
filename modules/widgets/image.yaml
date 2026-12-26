@@ -15,11 +15,13 @@ options:
     choices: [{value: cover, label: Fill}, {value: contain, label: Whole picture}]
 view:
   - type: image
+    name: Image
     when: options.fit == "contain"
     src: "{{ options.src }}"
     href: "{{ options.href }}"
     fit: contain
   - type: image
+    name: Image
     when: options.fit != "contain"
     src: "{{ options.src }}"
     href: "{{ options.href }}"
