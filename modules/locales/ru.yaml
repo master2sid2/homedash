@@ -228,6 +228,8 @@ Transport: Транспорт
 "Environments": "Окружения"
 "Total": "Всего"
 "No environments": "Нет окружений"
+"No images": "Нет образов"
+"No volumes": "Нет томов"
 "Containers, images and available updates": "Контейнеры, образы и доступные обновления"
 "Needs the permissions containers:list, images:list and image-updates:list (before 3.0 image-updates:read)": "Нужны права containers:list, images:list и image-updates:list (до версии 3.0 — image-updates:read)"
 "0 is the host Arcane runs on": "0 — хост, где работает Arcane"
