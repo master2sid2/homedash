@@ -275,7 +275,7 @@ export async function openStudio(id) {
     }
     if (v !== null && typeof v === 'object') {
       const simple = Object.keys(v).filter((k) => v[k] !== null && typeof v[k] !== 'object');
-      return menu(anchor, [simple.length && { label: t('studio.as_stats_all'), icon: 'layout-list', run: () => { def.view.push({ type: 'stats', items: simple.slice(0, 8).map((k) => ({ label: nice(k), value: show(access(path, k), v[k]) })) }); changedView(); } }, copy]);
+      return menu(anchor, [simple.length && { label: t('studio.as_stats_all'), icon: 'layout-list', run: () => { def.view.push({ type: 'stats', items: simple.slice(0, 40).map((k) => ({ label: nice(k), value: show(access(path, k), v[k]) })) }); changedView(); } }, copy]);
     }
     menu(anchor, [
       { label: t('studio.as_stat'), icon: 'layout-list', run: () => addEntry('stats', { label, value: show(path, v) }) },
