@@ -313,7 +313,7 @@ export async function openStudio(id) {
     if (mode === 'yaml') return fill(blocks);
     const move = (i, d) => { const [b] = def.view.splice(i, 1); def.view.splice(i + d, 0, b); openBlock = i + d; changedView(); };
     fill(blocks, h('h3', {}, t('studio.blocks')), def.view.map((b, i) => h('div', { class: `row-item ${openBlock === i ? 'open' : ''}` },
-      h('div', { class: 'row-head' }, h('button', { type: 'button', class: 'row-name', 'aria-expanded': String(openBlock === i), onclick: () => { openBlock = openBlock === i ? -1 : i; drawBlocksPanel(); } }, ico(openBlock === i ? 'chevron-down' : 'chevron-right', 15), t(`studio.b_${b.type}`)),
+      h('div', { class: 'row-head' }, h('button', { type: 'button', class: 'row-name', 'aria-expanded': String(openBlock === i), onclick: () => { openBlock = openBlock === i ? -1 : i; drawBlocksPanel(); } }, ico(openBlock === i ? 'chevron-down' : 'chevron-right', 15), b.name || t(`studio.b_${b.type}`)),
         i > 0 && iconBtn(t('form.up'), 'arrow-up', () => move(i, -1), 'small'), i < def.view.length - 1 && iconBtn(t('form.down'), 'arrow-down', () => move(i, 1), 'small'),
         iconBtn(t('common.delete'), 'trash-2', () => { def.view.splice(i, 1); openBlock = -1; changedView(); }, 'small')),
       openBlock === i && h('div', { class: 'row-body' }, blockEditor(b)))),
@@ -324,7 +324,7 @@ export async function openStudio(id) {
   }
 
   function blockEditor(b) {
-    const parts = [];
+    const parts = [field(t('studio.block_name'), textInput(b.name, setField(b, 'name'), { placeholder: t(`studio.b_${b.type}`), maxlength: 60 }), t('studio.block_name_help'))];
     if (ENTRY_BLOCKS.includes(b.type)) {
       const isList = b.each !== undefined || !!b.row;
       parts.push(segmented(isList ? 'each' : 'items', [['items', t('studio.fixed')], ['each', t('studio.from_list')]], (v) => {

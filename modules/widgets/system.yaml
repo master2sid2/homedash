@@ -23,9 +23,11 @@ view:
       - {label: CPU, value: "{{ percent(sys.cpu) }}", percent: sys.cpu, note: "{{ sys.temperature == nil ? '' : number(sys.temperature, 0) + '°' }}"}
       - {label: Memory, value: "{{ percent(sys.mem_percent) }}", percent: sys.mem_percent, note: "{{ bytes(sys.mem_used) }}"}
   - type: progress
+    name: Disks
     each: sys.disks
     row: {label: "{{ item.path }}", value: "{{ bytes(item.free) }}", percent: item.percent}
   - type: chart
+    name: CPU chart
     when: options.chart
     kind: area
     label: CPU

@@ -85,6 +85,7 @@ type Column struct {
 // Block is one visual part of a widget.
 type Block struct {
 	Type    string   `yaml:"type" json:"type"`
+	Name    string   `yaml:"name,omitempty" json:"name,omitempty"` // shown in the settings of a placed widget
 	When    string   `yaml:"when,omitempty" json:"when,omitempty"`
 	Items   []Entry  `yaml:"items,omitempty" json:"items,omitempty"`
 	Each    string   `yaml:"each,omitempty" json:"each,omitempty"`

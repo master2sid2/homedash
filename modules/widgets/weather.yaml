@@ -34,9 +34,11 @@ data:
       forecast_days: "{{ options.days }}"
 view:
   - type: text
+    name: Now
     when: trim(options.coords) == "" && trim(options.city) == ""
     text: Enter a city or coordinates in the settings
   - type: hero
+    name: Now
     when: forecast != nil
     value: "{{ number(forecast.current.temperature_2m, 0) }}°"
     label: "{{ geo == nil ? (trim(options.city) != '' ? options.city : options.coords) : geo.results[0].name }}"
@@ -47,6 +49,7 @@ view:
       c <= 48 ? "ui:cloud-fog" : c <= 57 ? "ui:cloud-drizzle" : c <= 67 ? "ui:cloud-rain" : c <= 77 ? "ui:cloud-snow" :
       c <= 82 ? "ui:cloud-rain" : c <= 86 ? "ui:cloud-snow" : "ui:cloud-lightning" }}
   - type: stats
+    name: Forecast
     layout: compact
     when: forecast != nil
     each: 0..(int(options.days) - 1)

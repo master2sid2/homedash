@@ -23,6 +23,7 @@ view:
       - {label: Series, value: "{{ number(counts.SeriesCount) }}"}
       - {label: Songs, value: "{{ number(counts.SongCount) }}"}
   - type: list
+    name: Now playing
     each: filter(sessions, .NowPlayingItem != nil)
     row:
       label: "{{ (item.NowPlayingItem.SeriesName ?? '') != '' ? item.NowPlayingItem.SeriesName + ' · ' : '' }}{{ item.NowPlayingItem.Name }}"

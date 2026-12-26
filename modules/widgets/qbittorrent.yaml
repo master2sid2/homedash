@@ -30,6 +30,7 @@ view:
       - {label: Up, value: "{{ bytes(transfer.up_info_speed) }}/s"}
       - {label: Active, value: "{{ len(torrents) }}"}
   - type: progress
+    name: Torrents
     each: torrents
     limit: 6
     row: {label: "{{ item.name }}", value: "{{ percent(item.progress * 100) }}", percent: item.progress * 100}

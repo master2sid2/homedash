@@ -29,6 +29,7 @@ view:
       - label: Ping
         value: "{{ number(latest.ping ?? latest.data?.ping, 0) }} ms"
   - type: chart
+    name: History
     when: len(history?.body?.data ?? []) > 1
     label: Down
     kind: area

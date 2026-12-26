@@ -52,6 +52,7 @@ view:
       - {label: Alerts, value: "{{ count(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) }}", color: "{{ any(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) ? 'warn' : '' }}"}
       - {label: Uptime, value: "{{ let i = ws?.info ?? info; elapsed(i?.uptime_seconds) }}"}
   - type: progress
+    name: Pools
     each: ws?.pools ?? pools
     row:
       label: "{{ item.name }}{{ item.healthy ?? true ? '' : ' · ' + item.status }}"

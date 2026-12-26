@@ -60,7 +60,8 @@ type itemFields struct {
 	Density *string        `json:"density,omitempty" jsonschema:"compact, normal, or empty for the board default"`
 	Fold    *string        `json:"fold,omitempty" jsonschema:"lets visitors fold the widget: open or closed is the initial state, empty = cannot be folded. A container with widgets inside can always be folded unless this is locked"`
 	Scale   *string        `json:"scale,omitempty" jsonschema:"fit = shrink the content to the size of the widget instead of scrolling"`
-	Fields  *[]string      `json:"fields,omitempty" jsonschema:"values to show, by id from list_widgets, in this order; an empty list = all of them"`
+	Blocks  *[]string      `json:"blocks,omitempty" jsonschema:"blocks of the widget to show, by id from list_widgets, in this order; an empty list = all of them"`
+	Fields  *[]string      `json:"fields,omitempty" jsonschema:"values to show inside the blocks, by id from list_widgets, in this order; an empty list = all of them"`
 	Parent  *string        `json:"parent,omitempty" jsonschema:"id of a container item (a widget with container: true, such as heading) to put this item in; x and y then count from its corner and it has as many columns as the container is wide. Give the container one row of height for its title plus the rows of its items. Empty = directly on the page"`
 }
 
@@ -77,6 +78,7 @@ func (f itemFields) apply(it *board.Item) {
 	set(&it.Style.Density, f.Density)
 	set(&it.Style.Fold, f.Fold)
 	set(&it.Style.Scale, f.Scale)
+	set(&it.Style.Blocks, f.Blocks)
 	set(&it.Style.Fields, f.Fields)
 	set(&it.Parent, f.Parent)
 	opts := maps.Clone(it.Options)

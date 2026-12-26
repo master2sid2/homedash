@@ -66,12 +66,14 @@ view:
       - {label: PoE, when: "len(sw.poe) > 0", value: "{{ number(sum(sw.poe), 0) }} W"}
       - {label: Uptime, value: "{{ elapsed(sw.uptime) }}"}
   - type: cells
+    name: Ports
     each: filter(sw.rows, .type == 6 || .type == 117 || .type == 62)
     row:
       label: "{{ last(split((item.name ?? '') != '' ? item.name : item.descr, '/')) }}"
       note: "{{ (item.alias ?? '') != '' ? item.alias + ' · ' : '' }}{{ item.oper == 1 ? number(item.speed) + ' Mbit/s' : '' }}{{ item.in_rate != nil && item.oper == 1 ? ' · ↓ ' + bits(item.in_rate * 8) + '/s ↑ ' + bits(item.out_rate * 8) + '/s' : '' }}"
       status: "{{ item.admin == 2 ? '' : item.oper == 1 ? 'good' : 'muted' }}"
   - type: list
+    name: Traffic
     when: options.top > 0 && any(sw.rows, .in_rate != nil)
     limit: "{{ options.top }}"
     each: sortBy(filter(sw.rows, .oper == 1 && (.type == 6 || .type == 117 || .type == 62)), (.in_rate ?? 0) + (.out_rate ?? 0), "desc")

@@ -44,14 +44,16 @@ func TestChosenFields(t *testing.T) {
 	want("all", e.call("POST", "/api/render?lang=en", draft+`[]}`, 200, ui), "Queries", "Blocked", "Share", "Clients")
 
 	many, _ := json.Marshal(slices.Repeat([]string{"x"}, 61))
-	if b := e.call("PUT", "/api/pages/1", pageJSON(2, strings.Replace(item, `["Clients","Queries"]`, string(many), 1)), 422, ui); !strings.Contains(b, "style.fields") {
-		t.Errorf("too many: %s", b)
+	for _, key := range []string{"fields", "blocks"} {
+		if b := e.call("PUT", "/api/pages/1", pageJSON(2, strings.Replace(item, `"fields":["Clients","Queries"]`, `"`+key+`":`+string(many), 1)), 422, ui); !strings.Contains(b, "style."+key) {
+			t.Errorf("too many: %s", b)
+		}
 	}
 }
 
 func TestFieldsTravel(t *testing.T) {
 	a := service(t)
-	it := board.Item{ID: "p", Widget: "pihole", W: 4, H: 1, Style: board.ItemStyle{Fields: []string{"Share", "Queries"}}}
+	it := board.Item{ID: "p", Widget: "pihole", W: 4, H: 1, Style: board.ItemStyle{Blocks: []string{"stats"}, Fields: []string{"Share", "Queries"}}}
 	if _, err := a.CreatePage(t.Context(), actor{}, board.Page{Title: "x", Grid: board.DefaultGrid(), Items: []board.Item{it}}); err != nil {
 		t.Fatal(err)
 	}
@@ -66,11 +68,11 @@ func TestFieldsTravel(t *testing.T) {
 	}
 
 	var f itemFields
-	if err := json.Unmarshal([]byte(`{"fields":["Clients"]}`), &f); err != nil {
+	if err := json.Unmarshal([]byte(`{"fields":["Clients"],"blocks":["stats"]}`), &f); err != nil {
 		t.Fatal(err)
 	}
 	f.apply(&it)
-	if !slices.Equal(it.Style.Fields, []string{"Clients"}) {
-		t.Errorf("assistant: %v", it.Style.Fields)
+	if !slices.Equal(it.Style.Fields, []string{"Clients"}) || !slices.Equal(it.Style.Blocks, []string{"stats"}) {
+		t.Errorf("assistant: %+v", it.Style)
 	}
 }

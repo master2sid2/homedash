@@ -23,6 +23,7 @@ view:
       - {label: Running, value: "{{ docker.running }}"}
       - {label: Stopped, value: "{{ docker.stopped }}"}
   - type: list
+    name: Containers
     each: filter(docker.containers, (options.stopped || .state == "running") && lower(.name) contains lower(options.filter))
     row:
       label: "{{ item.name }}"

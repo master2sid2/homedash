@@ -33,6 +33,7 @@ view:
       - {label: Stopped, value: "{{ count(containers, .State != 'running') }}"}
       - {label: Total, value: "{{ len(containers) }}"}
   - type: list
+    name: Containers
     when: options.list && containers == nil
     each: envs
     row:
@@ -41,6 +42,7 @@ view:
       status: "{{ (item.Status ?? 1) != 1 ? 'bad' : any(item.Snapshots ?? [], (.UnhealthyContainerCount ?? 0) > 0) ? 'warn' : 'good' }}"
     empty: No environments
   - type: list
+    name: Containers
     when: options.list && containers != nil
     each: sortBy(containers, .Names[0])
     row:

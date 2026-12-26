@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Features
+- **Move the blocks** - the settings of every widget with several blocks (numbers, bars, a list, a chart) list them: drag them into order or hide one. The values of a block are inside its row.
+
 ## [v0.1.2] - 2026-12-26
 
 Passwords are encrypted, widgets show the values you choose, and there is a guide for writing your own.

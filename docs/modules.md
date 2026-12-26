@@ -160,9 +160,13 @@ Entries are given one by one in `items:` or generated with `each:` + `row:`
 (and `limit:`, `empty:`). Entry fields:
 `label value note icon image href status color percent group when`.
 `status` is `good`, `warn`, `bad` or `muted`; `color` is one of these, `accent` or `#rrggbb`.
-Every block takes `when:`.
+Every block takes `when:` and `name:`.
 
-There is no limit on the number of entries. In the settings of a placed widget everyone can hide the entries of
+In the settings of a placed widget everyone can move and hide its blocks, so give a block a `name:` that says what it
+shows (`name: Disks`); without one it is listed by its type. Blocks with the same name are variants of one, for
+example two with opposite `when:` conditions, and move together.
+
+There is no limit on the number of entries. In the same settings everyone can hide the entries of
 `items:` and change their order (`stats`, `list`, `cells`, `progress`, `gauge`), so show what is useful and leave
 the choice to the reader. An entry is remembered by its English `label`; one with an expression in the label always stays.
 

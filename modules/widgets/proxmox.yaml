@@ -23,8 +23,10 @@ view:
       - label: LXC
         value: "{{ count(cluster.data, .type == 'lxc' && .status == 'running') }}/{{ count(cluster.data, .type == 'lxc' && (.template ?? 0) == 0) }}"
   - type: progress
+    name: CPU
     each: filter(cluster.data, .type == "node")
     row: {label: "{{ item.node }} · CPU", value: "{{ percent((item.cpu ?? 0) * 100) }}", percent: (item.cpu ?? 0) * 100}
   - type: progress
+    name: Memory
     each: filter(cluster.data, .type == "node")
     row: {label: "{{ item.node }} · RAM", value: "{{ bytes(item.mem ?? 0) }}", percent: "share(item.mem ?? 0, item.maxmem ?? 0)"}

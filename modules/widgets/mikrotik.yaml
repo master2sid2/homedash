@@ -45,6 +45,7 @@ view:
         value: "{{ find(health.body, .name in ['temperature', 'cpu-temperature']).value }}°"
       - {label: Uptime, value: "{{ join(split(replace(replace(sys.uptime, 'w', 'w '), 'd', 'd '), ' ')[:2], ' ') }}"}
   - type: list
+    name: Traffic
     when: options.interfaces != ""
     each: "traffic.status == 200 ? traffic.body : []"
     row:
@@ -52,6 +53,7 @@ view:
       value: "↓ {{ bits(item['rx-bits-per-second']) }}/s   ↑ {{ bits(item['tx-bits-per-second']) }}/s"
     empty: The device did not report traffic
   - type: cells
+    name: Ports
     when: options.ports
     each: filter(links, .type in ['ether', 'sfp', 'wlan', 'wifi'])
     row:
