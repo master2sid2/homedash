@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-26
+
+Arrange the inside of every widget, and turn on much more than it shows at first.
+
 ### Features
 - **Move the blocks** - the settings of every widget with several blocks (numbers, bars, a list, a chart) list them: drag them into order or hide one. The values of a block are inside its row.
 - **More to choose from** - the built-in widgets offer more than they show at first: storage and guests of Proxmox, wind, pressure and sunset in the weather, coming episodes and disks of Sonarr and Radarr, top blocked domains, charts and more. Everything looks as before until you turn something on, and only what is shown is requested.
