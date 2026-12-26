@@ -98,7 +98,7 @@ view:
       - {label: Beans, value: "{{ percent(status.beans) }}"}
 ```
 
-The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through a first widget step by step. The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
 `/api/docs/modules`. Plugins add data sources (your own program) and animated backgrounds.
 
 Some widgets were written from the documentation of the service rather than against a running copy. If one shows an error, please
