@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Features
+- **Version** - the version of the board is shown next to its name.
+
 ## [v0.1.1] - 2026-12-24
 
 Small fixes and an easier page list.
