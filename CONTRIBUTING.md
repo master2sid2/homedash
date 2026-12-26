@@ -85,4 +85,4 @@ make lint    # golangci-lint
 
 Say what you did, what you expected and what happened, with the version (it is under the name of the board). Remove
 passwords, tokens and private addresses from logs. If the problem lets somebody read stored passwords or get into a server,
-please report it privately under **Security → Report a vulnerability** instead of in an issue.
+please leave the details out of the issue: just say that you found one, and we will agree on a private way.
