@@ -12,7 +12,10 @@ Passwords are encrypted, widgets show the values you choose, and there is a guid
 - **Encrypted passwords** - passwords and keys of the widgets are encrypted in the database, the page history and the automatic backups included. What is already stored is encrypted at the first start; the key is `secret.key` in the data directory or the variable `HOMEDASH_SECRET_KEY`, so back it up as well. An older version cannot open the database afterwards.
 
 ### Changes
-- **Contributing** - a step-by-step guide to a first widget, forms for bugs and widget wishes, and a short film of the editor in the README.
+- **Contributing** - a step-by-step guide to a first widget, forms for bugs and widget wishes, and short films of the editor and the widget studio in the README.
+
+### Fixes
+- **Widget studio** - "All values with labels" takes every value of the answer, not only the first eight.
 
 ## [v0.1.1] - 2026-12-24
 
