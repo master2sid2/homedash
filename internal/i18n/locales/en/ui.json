@@ -64,6 +64,7 @@
   "box.where": "Lies in",
   "box.page": "The page itself",
   "box.into": "The widget will go into \"{name}\"",
+  "editor.fields": "Values", "editor.fields_help": "Drag the values to change their order; the eye hides one.", "field.show": "Show {name}", "field.hide": "Hide {name}",
   "editor.scale": "Shrink the content to fit (experimental)",
   "editor.scale_help": "The lower the widget, the smaller its content, instead of a scroll bar.",
   "nav.locked": "The page is managed by the provisioning file {file}",
