@@ -181,13 +181,14 @@ Load: Нагрузка
 Alerts: Предупреждения
 No pools: Нет пулов
 Load, traffic and ports of a RouterOS 7 device: Нагрузка, трафик и порты устройства с RouterOS 7
-"RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget": "RouterOS 7.1 или новее, включена служба www или www-ssl. Для RouterOS 6 возьмите виджет «Коммутатор (SNMP)»"
+"RouterOS 7.1 or newer with the www or www-ssl service on. For RouterOS 6 use the SNMP switch widget. Voltage is a dash when the device has no such sensor": "RouterOS 7.1 или новее, включена служба www или www-ssl. Для RouterOS 6 возьмите виджет «Коммутатор (SNMP)». Прочерк вместо напряжения: у устройства нет такого датчика"
 "A user of a group with the policies read, api and rest-api is enough; traffic also needs test": "Достаточно пользователя с правами read, api и rest-api; для трафика ещё test"
 Traffic of interfaces: Трафик интерфейсов
 "Comma-separated names; empty = no traffic": "Имена через запятую; пусто — без трафика"
 Show ports: Показывать порты
 Temperature: Температура
 The device did not report traffic: Устройство не сообщило трафик
+The device refused to report traffic. Check the names of the interfaces and that the group of the user has the policy test: Устройство не отдало трафик. Проверьте имена интерфейсов и что у группы пользователя есть право test
 SNMP switch: Коммутатор (SNMP)
 "Ports, traffic, load and PoE of a managed switch or router": Порты, трафик, нагрузка и PoE управляемого коммутатора или роутера
 "HP ProCurve and OfficeConnect report load, memory and temperature too; ports and traffic work with any vendor": "HP ProCurve и OfficeConnect сообщают ещё нагрузку, память и температуру; порты и трафик работают у любого производителя"
@@ -227,6 +228,8 @@ Transport: Транспорт
 "Environments": "Окружения"
 "Total": "Всего"
 "No environments": "Нет окружений"
+"No images": "Нет образов"
+"No volumes": "Нет томов"
 "Containers, images and available updates": "Контейнеры, образы и доступные обновления"
 "Needs the permissions containers:list, images:list and image-updates:list (before 3.0 image-updates:read)": "Нужны права containers:list, images:list и image-updates:list (до версии 3.0 — image-updates:read)"
 "0 is the host Arcane runs on": "0 — хост, где работает Arcane"

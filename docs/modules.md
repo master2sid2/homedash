@@ -164,7 +164,9 @@ Every block takes `when:`, `name:` and `hidden:`.
 
 In the settings of a placed widget everyone can move and hide its blocks, so give a block a `name:` that says what it
 shows (`name: Disks`); without one it is listed by its type. Blocks with the same name are variants of one, for
-example two with opposite `when:` conditions, and move together.
+example two with opposite `when:` conditions, and move together. A block whose
+`when:` starts with an option (`options.list`, `options.names != ""`, `options.top > 0`) is listed
+as off while that option is, and its eye turns the option on.
 
 Offer more than you show: with `hidden: true` a block or an entry of `items:` is off until somebody turns it on in
 the settings of the widget. A request that nothing on the screen uses is not sent, so an extra value may have a

@@ -128,3 +128,38 @@ view:
 		t.Errorf("parts %+v", p)
 	}
 }
+
+func TestVariants(t *testing.T) {
+	w, err := ParseWidget(`
+id: x
+name: X
+options:
+  - {key: list, label: List, type: bool}
+  - {key: names, label: Names}
+view:
+  - {type: stats, when: options.names == "", items: [{label: Running, value: a}, {label: Images, value: b, hidden: true}]}
+  - {type: stats, when: options.names != "", items: [{label: Running, value: a}, {label: Total, value: b}]}
+  - {type: list, name: Rows, when: options.list && 1 == 1, each: a, row: {label: a}}
+  - {type: text, name: Rows, when: options.list && 1 == 2, text: a}
+  - {type: text, name: Names, when: options.names != "", text: a}
+  - {type: text, name: Either, when: options.list || 1 == 1, text: a}
+  - {type: text, name: Unknown, when: options.gone, text: a}
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The second variant has no "Images": it must not show its own values instead.
+	if v := w.Arrange([]string{"stats"}, []string{"Images"}).View; len(v) != 1 || len(v[0].Items) != 1 || v[0].Items[0].Label != "Images" {
+		t.Errorf("one value: %+v", v)
+	}
+	if v := w.Arrange([]string{"stats"}, []string{"Total", "Running"}).View; len(v) != 2 || len(v[0].Items) != 1 || len(v[1].Items) != 2 {
+		t.Errorf("two values: %+v", v)
+	}
+	got := map[string]string{}
+	for _, p := range w.Parts() {
+		got[p.ID] = p.Option
+	}
+	if want := map[string]string{"stats": "", "Rows": "list", "Names": "names", "Either": "", "Unknown": ""}; !reflect.DeepEqual(got, want) {
+		t.Errorf("options %v", got)
+	}
+}
