@@ -42,7 +42,7 @@ var errDryRun = errors.New("dry run")
 func (s *Store) Import(ctx context.Context, in Import) (Imported, error) {
 	out := Imported{Created: []string{}, Updated: []string{}, Deleted: []string{}}
 	err := s.tx(ctx, func(tx *sql.Tx) error {
-		old, err := loadPages(ctx, tx, 0)
+		old, err := s.loadPages(ctx, tx, 0)
 		if err != nil {
 			return err
 		}
@@ -54,7 +54,7 @@ func (s *Store) Import(ctx context.Context, in Import) (Imported, error) {
 		for i, p := range in.Pages {
 			at := slices.IndexFunc(old, func(o board.Page) bool { return o.Slug == p.Slug })
 			if at >= 0 {
-				p, err = updatePage(ctx, tx, old[at].ID, 0, in.Actor, func(cur *board.Page) error {
+				p, err = s.updatePage(ctx, tx, old[at].ID, 0, in.Actor, func(cur *board.Page) error {
 					stored := *cur
 					p.ID, p.Version, p.Position = cur.ID, cur.Version, cur.Position
 					*cur = p
@@ -63,7 +63,7 @@ func (s *Store) Import(ctx context.Context, in Import) (Imported, error) {
 				out.Updated = append(out.Updated, p.Title)
 			} else {
 				if err = errors.Join(in.Prepare(&p, nil), p.Validate()); err == nil {
-					p, err = createPage(ctx, tx, p)
+					p, err = s.createPage(ctx, tx, p)
 				}
 				out.Created = append(out.Created, p.Title)
 			}
@@ -87,7 +87,7 @@ func (s *Store) Import(ctx context.Context, in Import) (Imported, error) {
 				if o.Source != "" || slices.ContainsFunc(in.Pages, func(p board.Page) bool { return p.ID == o.ID }) {
 					continue
 				}
-				if err := deletePage(ctx, tx, o.ID, in.Keep); err != nil {
+				if err := s.deletePage(ctx, tx, o.ID, in.Keep); err != nil {
 					return err
 				}
 				out.Deleted = append(out.Deleted, o.Title)

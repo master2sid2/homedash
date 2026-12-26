@@ -31,7 +31,7 @@ type env struct {
 func start(t *testing.T, readOnly bool) env {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"))
+	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), filepath.Join(dir, "secret.key"))
 	if err != nil {
 		t.Fatal(err)
 	}

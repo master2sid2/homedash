@@ -115,7 +115,7 @@ homedash export -data-dir data -secrets -file backup.yaml
 homedash import -data-dir data -file backup.yaml [-replace]
 ```
 
-Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept, with secrets).
+Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept; their secrets are encrypted with the key of this board).
 Programs and effects in `<data-dir>/plugins` are not part of the export; copy that directory as well.
 
 Files of the same format in `<data-dir>/provisioning` (or `-provision-dir`) are applied at start and
@@ -148,8 +148,14 @@ pages:
 ## Security
 
 There is no login: anyone who can open the page can change it, make the server send requests
-and create tokens. Secrets are hidden from the page but stored unencrypted in the database.
-Keep it in a trusted network or behind a proxy with authentication, or run with `-read-only`.
+and create tokens. Keep it in a trusted network or behind a proxy with authentication, or run with `-read-only`.
+
+Passwords and keys are never sent to the page. In the database they are encrypted (AES-256-GCM) with the key in
+`<data-dir>/secret.key`, which is created at the first start. So a copy of the database alone gives nothing away, but
+whoever has the whole data directory has both; `-secret-key-file` keeps the key elsewhere, for example in a Docker secret.
+**Back up the key together with the database**: without it the board does not start until `homedash secrets reset`
+has made it forget the passwords.
+
 Opening the board by a host name requires `-allowed-hosts` (`HOMEDASH_ALLOWED_HOSTS`);
 localhost and IP addresses always work.
 
