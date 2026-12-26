@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [v0.1.2] - 2026-12-26
+
+Passwords are encrypted now, and there is a guide for writing your own widget.
+
 ### Features
 - **Version** - the version of the board is shown under its name.
 - **Encrypted passwords** - passwords and keys of the widgets are encrypted in the database, the page history and the automatic backups included. What is already stored is encrypted at the first start; the key is `secret.key` in the data directory, so back it up as well. An older version cannot open the database afterwards.
+
+### Changes
+- **Contributing** - a step-by-step guide to a first widget, forms for bugs and widget wishes, and a short film of the editor in the README.
 
 ## [v0.1.1] - 2026-12-24
 
