@@ -81,6 +81,8 @@ Every flag is also an environment variable: `-allowed-hosts` is `HOMEDASH_ALLOWE
 
 A widget shows as many values as you like, there is no limit of four or five. In its settings you hide the ones you do
 not need and drag the rest into order.
+The blocks of a widget (numbers, bars, a list, a chart) can be moved and hidden the same way, and the built-in widgets
+offer more than they show at first: turn on the storage in Proxmox or the sunset in the weather.
 
 Is there no widget for your service? Make one in the browser: paste the address of an API and click the values you want
 to see. This one shows the air quality from [Open-Meteo](https://open-meteo.com), which needs no key:

@@ -25,9 +25,51 @@ data:
   queue:
     url: "{{ options.url }}/api/v3/queue?pageSize=1"
     headers: {X-Api-Key: "{{ options.key }}"}
+  downloads:
+    url: "{{ options.url }}/api/v3/queue?pageSize=20"
+    headers: {X-Api-Key: "{{ options.key }}"}
+  upcoming:
+    url: "{{ options.url }}/api/v3/calendar"
+    query: {start: "{{ datetime(now, 'YYYY-MM-DD') }}", end: "{{ datetime(unix(now) + 1209600, 'YYYY-MM-DD') }}", includeSeries: "true"}
+    headers: {X-Api-Key: "{{ options.key }}"}
+    cache: 10m
+  disks:
+    url: "{{ options.url }}/api/v3/diskspace"
+    headers: {X-Api-Key: "{{ options.key }}"}
+    cache: 5m
+  health:
+    url: "{{ options.url }}/api/v3/health"
+    headers: {X-Api-Key: "{{ options.key }}"}
+    cache: 5m
 view:
   - type: stats
     items:
       - {label: Library, value: "{{ number(len(library)) }}"}
       - {label: Missing, value: "{{ number(missing.totalRecords) }}"}
       - {label: Queue, value: "{{ number(queue.totalRecords) }}"}
+      - {label: Monitored, hidden: true, value: "{{ number(count(library, .monitored ?? false)) }}"}
+      - {label: Size on disk, hidden: true, value: "{{ bytes(sum(library, .statistics?.sizeOnDisk ?? .sizeOnDisk ?? 0)) }}"}
+      - {label: Files, hidden: true, value: "{{ number(options.app == 'series' ? sum(library, .statistics?.episodeFileCount ?? 0) : count(library, .hasFile ?? false)) }}"}
+      - {label: Warnings, hidden: true, value: "{{ len(health) }}", color: "{{ len(health) > 0 ? 'warn' : '' }}"}
+  - type: progress
+    name: Downloads
+    hidden: true
+    each: downloads.records
+    limit: 8
+    row: {label: "{{ item.title }}", value: "{{ percent(100 - (share(item.sizeleft, item.size) ?? 100)) }}", percent: "100 - (share(item.sizeleft, item.size) ?? 100)", color: "{{ (item.trackedDownloadStatus ?? 'ok') == 'ok' ? '' : 'warn' }}"}
+    empty: Nothing is downloading
+  - type: list
+    name: Upcoming
+    hidden: true
+    each: upcoming
+    limit: 10
+    row:
+      label: "{{ item.series == nil ? item.title : item.series.title }}"
+      note: "{{ item.series == nil ? '' : string(item.seasonNumber) + '×' + string(item.episodeNumber) + ' ' + item.title }}"
+      value: "{{ datetime(item.airDateUtc ?? item.digitalRelease ?? item.physicalRelease ?? item.inCinemas, 'ddd DD.MM') }}"
+    empty: Nothing in the next two weeks
+  - type: progress
+    name: Disks
+    hidden: true
+    each: filter(disks, .totalSpace > 0)
+    row: {label: "{{ item.path }}", value: "{{ bytes(item.freeSpace) }}", percent: "share(item.totalSpace - item.freeSpace, item.totalSpace)"}

@@ -19,3 +19,9 @@ view:
       - {label: Routers, value: "{{ overview.http.routers.total }}", note: "{{ overview.http.routers.errors > 0 ? '⚠ ' + string(overview.http.routers.errors) : '' }}"}
       - {label: Services, value: "{{ overview.http.services.total }}"}
       - {label: Middlewares, value: "{{ overview.http.middlewares.total }}"}
+      - {label: Errors, hidden: true, value: "{{ let o = overview; sum([o.http?.routers, o.http?.services, o.http?.middlewares, o.tcp?.routers, o.tcp?.services, o.udp?.routers, o.udp?.services], #?.errors ?? 0) }}"}
+      - {label: Warnings, hidden: true, value: "{{ let o = overview; sum([o.http?.routers, o.http?.services, o.http?.middlewares, o.tcp?.routers, o.tcp?.services, o.udp?.routers, o.udp?.services], #?.warnings ?? 0) }}"}
+      - {label: TCP routers, hidden: true, value: "{{ overview.tcp?.routers?.total ?? 0 }}"}
+      - {label: TCP services, hidden: true, value: "{{ overview.tcp?.services?.total ?? 0 }}"}
+      - {label: UDP routers, hidden: true, value: "{{ overview.udp?.routers?.total ?? 0 }}"}
+      - {label: UDP services, hidden: true, value: "{{ overview.udp?.services?.total ?? 0 }}"}

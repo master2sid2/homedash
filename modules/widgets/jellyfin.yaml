@@ -22,7 +22,14 @@ view:
       - {label: Movies, value: "{{ number(counts.MovieCount) }}"}
       - {label: Series, value: "{{ number(counts.SeriesCount) }}"}
       - {label: Songs, value: "{{ number(counts.SongCount) }}"}
+      - {label: Episodes, hidden: true, value: "{{ number(counts.EpisodeCount) }}"}
+      - {label: Albums, hidden: true, value: "{{ number(counts.AlbumCount) }}"}
+      - {label: Artists, hidden: true, value: "{{ number(counts.ArtistCount) }}"}
+      - {label: Books, hidden: true, value: "{{ number(counts.BookCount) }}"}
+      - {label: Collections, hidden: true, value: "{{ number(counts.BoxSetCount) }}"}
+      - {label: Playing, hidden: true, value: "{{ count(sessions, .NowPlayingItem != nil) }}"}
   - type: list
+    name: Now playing
     each: filter(sessions, .NowPlayingItem != nil)
     row:
       label: "{{ item.NowPlayingItem.Name }}"

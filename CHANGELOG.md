@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Features
+- **Move the blocks** - the settings of every widget with several blocks (numbers, bars, a list, a chart) list them: drag them into order or hide one. The values of a block are inside its row.
+- **More to choose from** - the built-in widgets offer more than they show at first: storage and guests of Proxmox, wind, pressure and sunset in the weather, coming episodes and disks of Sonarr and Radarr, top blocked domains, charts and more. Everything looks as before until you turn something on, and only what is shown is requested.
+- **Widget format** - blocks have a `name:`, and `hidden: true` offers a block or a value without showing it.
+
+### Fixes
+- **Updates** - an open page reloads after the server is updated instead of running the old version of the interface.
+
 ## [v0.1.2] - 2026-12-26
 
 Passwords are encrypted, widgets show the values you choose, and there is a guide for writing your own.

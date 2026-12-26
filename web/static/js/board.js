@@ -69,7 +69,7 @@ export class WidgetView {
     el.setAttribute('aria-label', item.title || info?.name || item.widget);
     const title = item.title || info?.name || item.widget;
     fill(this.head, modIcon(item.icon || info?.icon, 'puzzle'), item.href ? h('a', { href: item.href, target: '_blank', rel: 'noopener noreferrer' }, title) : h('span', {}, title));
-    const key = JSON.stringify([item.widget, item.options, s.fields, currentLang()]);
+    const key = JSON.stringify([item.widget, item.options, s.blocks, s.fields, currentLang()]);
     if (folded && !this.container) { this.key = ''; this.seq++; clearTimeout(this.timer); this.el.classList.remove('loading'); return; }
     if (key !== this.key) { this.key = key; this.load(); }
   }
@@ -82,7 +82,7 @@ export class WidgetView {
       const info = widgetInfo(item.widget);
       if (!info) { this.message(t('card.no_widget', { id: item.widget }), 'puzzle'); return; }
       const r = this.source.draft
-        ? await api('POST', `/api/render?lang=${currentLang()}`, { page_id: this.source.pageId, item_id: item.copy_of || item.id, widget: item.widget, options: item.options || {}, fields: item.style?.fields || [] })
+        ? await api('POST', `/api/render?lang=${currentLang()}`, { page_id: this.source.pageId, item_id: item.copy_of || item.id, widget: item.widget, options: item.options || {}, blocks: item.style?.blocks || [], fields: item.style?.fields || [] })
         : await api('GET', `/api/pages/${this.source.pageId}/items/${encodeURIComponent(item.id)}/render?lang=${currentLang()}`);
       if (seq !== this.seq) return;
       this.show(r);

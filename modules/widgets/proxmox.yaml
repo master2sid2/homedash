@@ -22,9 +22,30 @@ view:
         value: "{{ count(cluster.data, .type == 'qemu' && .status == 'running') }}/{{ count(cluster.data, .type == 'qemu' && (.template ?? 0) == 0) }}"
       - label: LXC
         value: "{{ count(cluster.data, .type == 'lxc' && .status == 'running') }}/{{ count(cluster.data, .type == 'lxc' && (.template ?? 0) == 0) }}"
+      - {label: Nodes, hidden: true, value: "{{ count(cluster.data, .type == 'node' && .status == 'online') }}/{{ count(cluster.data, .type == 'node') }}"}
+      - {label: Stopped, hidden: true, value: "{{ count(cluster.data, .type in ['qemu', 'lxc'] && (.template ?? 0) == 0 && .status != 'running') }}"}
+      - {label: Memory, hidden: true, value: "{{ let n = filter(cluster.data, .type == 'node'); percent(share(sum(n, .mem ?? 0), sum(n, .maxmem ?? 0)) ?? 0) }}"}
+      - {label: Cores, hidden: true, value: "{{ sum(filter(cluster.data, .type == 'node'), .maxcpu ?? 0) }}"}
+      - {label: Uptime, hidden: true, value: "{{ elapsed(max(map(filter(cluster.data, .type == 'node'), .uptime ?? 0))) }}"}
   - type: progress
+    name: CPU
     each: filter(cluster.data, .type == "node")
     row: {label: "{{ item.node }} · CPU", value: "{{ percent((item.cpu ?? 0) * 100) }}", percent: (item.cpu ?? 0) * 100}
   - type: progress
+    name: Memory
     each: filter(cluster.data, .type == "node")
     row: {label: "{{ item.node }} · RAM", value: "{{ bytes(item.mem ?? 0) }}", percent: "share(item.mem ?? 0, item.maxmem ?? 0)"}
+  - type: progress
+    name: Storage
+    hidden: true
+    each: sortBy(filter(cluster.data, .type == "storage" && (.maxdisk ?? 0) > 0), .id)
+    row: {label: "{{ item.node }} · {{ item.storage }}", value: "{{ bytes(item.disk ?? 0) }} / {{ bytes(item.maxdisk) }}", percent: "share(item.disk ?? 0, item.maxdisk)"}
+  - type: list
+    name: Guests
+    hidden: true
+    each: sortBy(filter(cluster.data, .type in ["qemu", "lxc"] && (.template ?? 0) == 0), .name ?? "")
+    row:
+      label: "{{ item.name ?? item.id }}"
+      note: "{{ item.node }}"
+      value: "{{ item.status == 'running' ? percent((item.cpu ?? 0) * 100) : '' }}"
+      status: "{{ item.status == 'running' ? 'good' : 'muted' }}"

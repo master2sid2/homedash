@@ -26,17 +26,21 @@ data:
     query:
       latitude: "{{ trim(options.coords) == '' ? geo.results[0].latitude : filter(split(replace(options.coords, ',', ' '), ' '), # != '')[0] }}"
       longitude: "{{ trim(options.coords) == '' ? geo.results[0].longitude : filter(split(replace(options.coords, ',', ' '), ' '), # != '')[1] }}"
-      current: temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day
-      daily: weather_code,temperature_2m_max,temperature_2m_min
+      current: temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day,wind_gusts_10m,pressure_msl,cloud_cover,precipitation
+      daily: weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset
+      hourly: temperature_2m
+      forecast_hours: "24"
       temperature_unit: "{{ options.units }}"
       wind_speed_unit: ms
       timezone: auto
       forecast_days: "{{ options.days }}"
 view:
   - type: text
+    name: Now
     when: trim(options.coords) == "" && trim(options.city) == ""
     text: Enter a city or coordinates in the settings
   - type: hero
+    name: Now
     when: forecast != nil
     value: "{{ number(forecast.current.temperature_2m, 0) }}°"
     label: "{{ geo == nil ? (trim(options.city) != '' ? options.city : options.coords) : geo.results[0].name }}"
@@ -47,6 +51,7 @@ view:
       c <= 48 ? "ui:cloud-fog" : c <= 57 ? "ui:cloud-drizzle" : c <= 67 ? "ui:cloud-rain" : c <= 77 ? "ui:cloud-snow" :
       c <= 82 ? "ui:cloud-rain" : c <= 86 ? "ui:cloud-snow" : "ui:cloud-lightning" }}
   - type: stats
+    name: Forecast
     layout: compact
     when: forecast != nil
     each: 0..(int(options.days) - 1)
@@ -58,3 +63,28 @@ view:
         {{ let c = forecast.daily.weather_code[int(item)];
         c == 0 ? "ui:sun" : c <= 2 ? "ui:cloud-sun" : c == 3 ? "ui:cloud" : c <= 48 ? "ui:cloud-fog" : c <= 57 ? "ui:cloud-drizzle" :
         c <= 67 ? "ui:cloud-rain" : c <= 77 ? "ui:cloud-snow" : c <= 82 ? "ui:cloud-rain" : c <= 86 ? "ui:cloud-snow" : "ui:cloud-lightning" }}
+  - type: stats
+    name: Details
+    hidden: true
+    layout: compact
+    when: forecast != nil
+    items:
+      - {label: Humidity, value: "{{ forecast.current.relative_humidity_2m }}%"}
+      - {label: Wind, value: "{{ number(forecast.current.wind_speed_10m, 0) }} m/s"}
+      - {label: Pressure, value: "{{ number(forecast.current.pressure_msl, 0) }} hPa"}
+      - {label: Sunrise, value: "{{ last(split(forecast.daily.sunrise[0], 'T')) }}"}
+      - {label: Sunset, value: "{{ last(split(forecast.daily.sunset[0], 'T')) }}"}
+      - {label: Feels like, hidden: true, value: "{{ number(forecast.current.apparent_temperature, 0) + '°' }}"}
+      - {label: Gusts, hidden: true, value: "{{ number(forecast.current.wind_gusts_10m, 0) + ' m/s' }}"}
+      - {label: Clouds, hidden: true, value: "{{ percent(forecast.current.cloud_cover) }}"}
+      - {label: Precipitation, hidden: true, value: "{{ number(forecast.current.precipitation, 1) + ' mm' }}"}
+      - {label: Chance of rain, hidden: true, value: "{{ percent(forecast.daily.precipitation_probability_max[0]) }}"}
+      - {label: UV index, hidden: true, value: "{{ number(forecast.daily.uv_index_max[0], 0) }}"}
+  - type: chart
+    name: Next 24 hours
+    hidden: true
+    when: forecast != nil
+    kind: area
+    unit: "°"
+    values: forecast.hourly.temperature_2m
+    labels: "map(forecast.hourly.time, last(split(#, 'T')))"

@@ -33,3 +33,11 @@ view:
     values: "map(range.data.result[0].values, #[1])"
     labels: "map(range.data.result[0].values, datetime(#[0], 'HH:mm'))"
     unit: "{{ options.unit }}"
+  - type: stats
+    name: Summary
+    hidden: true
+    when: len(range.data.result) > 0
+    items:
+      - {label: Minimum, value: "{{ number(min(map(range.data.result[0].values, float(#[1])))) }}"}
+      - {label: Average, value: "{{ number(mean(map(range.data.result[0].values, float(#[1]))), 2) }}"}
+      - {label: Maximum, value: "{{ number(max(map(range.data.result[0].values, float(#[1])))) }}"}

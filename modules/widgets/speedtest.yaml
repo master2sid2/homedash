@@ -28,10 +28,34 @@ view:
         value: "{{ let r = latest.data?.upload_bits != nil ? latest.data : latest; r.upload_bits != nil ? bits(r.upload_bits) + '/s' : bits(float(latest.data.upload) * 1000000) + '/s' }}"
       - label: Ping
         value: "{{ number(latest.ping ?? latest.data?.ping, 0) }} ms"
+      - {label: Jitter, hidden: true, value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; type(r.data?.ping) != 'map' || r.data.ping.jitter == nil ? '' : number(r.data.ping.jitter, 1) + ' ms' }}"}
+      - {label: Packet loss, hidden: true, value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; r.data?.packetLoss == nil ? '' : percent(r.data.packetLoss, 1) }}"}
+      - {label: Provider, hidden: true, value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; r.data?.isp ?? '' }}"}
+      - {label: Server, hidden: true, value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; r.data?.server?.name ?? '' }}"}
+      - {label: Measured, hidden: true, value: "{{ let r = latest.data?.download_bits != nil ? latest.data : latest; r.created_at == nil ? '' : datetime(r.created_at, 'DD.MM HH:mm') }}"}
   - type: chart
+    name: History
     when: len(history?.body?.data ?? []) > 1
     label: Down
     kind: area
     unit: Mbit/s
     values: map(reverse(history.body.data), (.download_bits ?? 0) / 1000000)
+    labels: map(reverse(history.body.data), datetime(.created_at, 'DD.MM HH:mm'))
+  - type: chart
+    name: Upload history
+    hidden: true
+    when: len(history?.body?.data ?? []) > 1
+    label: Up
+    kind: area
+    unit: Mbit/s
+    values: map(reverse(history.body.data), (.upload_bits ?? 0) / 1000000)
+    labels: map(reverse(history.body.data), datetime(.created_at, 'DD.MM HH:mm'))
+  - type: chart
+    name: Ping history
+    hidden: true
+    when: len(history?.body?.data ?? []) > 1
+    label: Ping
+    kind: area
+    unit: ms
+    values: map(reverse(history.body.data), .ping ?? 0)
     labels: map(reverse(history.body.data), datetime(.created_at, 'DD.MM HH:mm'))
