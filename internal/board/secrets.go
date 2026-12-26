@@ -88,6 +88,16 @@ func MapSecrets(raw string, fn func(value string) (any, error)) (string, error) 
 	return string(b), err
 }
 
+// ReplaceSecrets returns the options with every secret replaced by fn's result.
+func ReplaceSecrets(o map[string]any, fn func(value string) any) map[string]any {
+	return walk(orEmpty(o), func(s string, masked bool) any {
+		if masked {
+			return map[string]any{secretKey: true}
+		}
+		return fn(s)
+	}).(map[string]any)
+}
+
 // MaskOptions hides secret values for API responses.
 func MaskOptions(o map[string]any) map[string]any {
 	return walk(orEmpty(o), func(string, bool) any { return map[string]any{secretKey: true} }).(map[string]any)

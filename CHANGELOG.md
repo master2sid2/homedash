@@ -4,7 +4,7 @@
 
 ### Features
 - **Version** - the version of the board is shown next to its name.
-- **Encrypted passwords** - passwords and keys of the widgets are encrypted in the database, the page history included. What is already stored is encrypted at the first start; the key is `secret.key` in the data directory, so back it up as well. An older version cannot open the database afterwards.
+- **Encrypted passwords** - passwords and keys of the widgets are encrypted in the database, the page history and the automatic backups included. What is already stored is encrypted at the first start; the key is `secret.key` in the data directory, so back it up as well. An older version cannot open the database afterwards.
 
 ## [v0.1.1] - 2026-12-24
 

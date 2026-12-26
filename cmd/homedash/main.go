@@ -299,6 +299,9 @@ func serve(c config) error {
 	src := source.New(reg)
 	defer src.Close()
 	svc := &server.Service{Store: st, Reg: reg, Engine: render.New(reg, src), Hub: server.NewHub()}
+	if err := svc.SealBackups(); err != nil {
+		slog.Warn("encrypt old backups", "error", err)
+	}
 	if c.provisionDir != "" {
 		if err := svc.Provision(ctx, c.provisionDir); err != nil {
 			return fmt.Errorf("provisioning: %w", err)

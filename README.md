@@ -115,7 +115,7 @@ homedash export -data-dir data -secrets -file backup.yaml
 homedash import -data-dir data -file backup.yaml [-replace]
 ```
 
-Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept, with secrets).
+Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept; their secrets are encrypted with the key of this board).
 Programs and effects in `<data-dir>/plugins` are not part of the export; copy that directory as well.
 
 Files of the same format in `<data-dir>/provisioning` (or `-provision-dir`) are applied at start and
