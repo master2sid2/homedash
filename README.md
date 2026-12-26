@@ -79,6 +79,8 @@ Every flag is also an environment variable: `-allowed-hosts` is `HOMEDASH_ALLOWE
 | Network | Traefik, Pi-hole, AdGuard Home, MikroTik, SNMP switches, Speedtest Tracker |
 | Media and home | Jellyfin, Emby, qBittorrent, Sonarr/Radarr, RTSP cameras, Home Assistant |
 
+A widget shows as many values as you like. In its settings you hide the ones you do not need and drag the rest into order.
+
 Your own widget is one file in `<data-dir>/widgets`. It appears in the library within two seconds, without a restart:
 
 ```yaml
