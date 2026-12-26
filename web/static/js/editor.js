@@ -524,7 +524,7 @@ export class Editor {
   // shows only them.
   blockLists(parts, chosen, set) {
     const fields = parts.flatMap((p) => p.fields || []);
-    const store = (key, all, shown) => set(key)(shown.join('\n') === all.map((x) => x.id).join('\n') ? undefined : shown);
+    const store = (key, all, shown) => set(key)(shown.join('\n') === all.filter((x) => !x.hidden).map((x) => x.id).join('\n') ? undefined : shown);
     const values = new Map();
     const save = () => store('fields', fields, [...values.values()].flatMap((l) => l.shown()));
     for (const p of parts) values.set(p.id, this.orderList(p.fields || [], chosen.fields || [], save));
@@ -538,12 +538,12 @@ export class Editor {
   // under a row. shown() returns the ids of the visible rows in their order.
   orderList(entries, chosen, change, body) {
     chosen = chosen.filter((id) => entries.some((e) => e.id === id));
-    const el = h('div', { class: 'rows sort-list' }), off = new Set(chosen.length ? entries.map((e) => e.id).filter((id) => !chosen.includes(id)) : []);
+    const el = h('div', { class: 'rows sort-list' }), off = new Set(entries.filter((e) => (chosen.length ? !chosen.includes(e.id) : e.hidden)).map((e) => e.id));
     const place = (e) => { const i = chosen.indexOf(e.id); return i < 0 ? chosen.length : i; };
     const update = () => rows.forEach((r) => r.update());
     const changed = () => { update(); change(); };
     const rows = [...entries].sort((a, b) => place(a) - place(b)).map((e) => {
-      const more = body?.(e);
+      const more = body?.(e) || null;
       const move = (d) => {
         const other = d < 0 ? row.previousElementSibling : row.nextElementSibling, focus = document.activeElement;
         if (!other) return;

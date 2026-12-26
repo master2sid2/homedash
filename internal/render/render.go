@@ -3,6 +3,7 @@ package render
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"reflect"
@@ -119,6 +120,9 @@ func (e *Engine) Render(ctx context.Context, w *module.Widget, options map[strin
 		return res
 	}
 	base := scope{lang, map[string]any{"options": opts, "now": time.Now(), "lang": lang}}
+	if !withData {
+		w = onlyUsed(w)
+	}
 	data, failed := e.fetchAll(ctx, w, base, &res)
 	sc := base.with(data)
 	for i, b := range w.View {
@@ -237,6 +241,38 @@ func walkStrings(v any, visit func(string)) {
 			walkStrings(e, visit)
 		}
 	}
+}
+
+// onlyUsed leaves out the requests that nothing in the view needs, such as
+// those of blocks and values that are switched off.
+func onlyUsed(w *module.Widget) *module.Widget {
+	if len(w.Data) == 0 {
+		return w
+	}
+	b, err := json.Marshal(w.View)
+	var view any
+	if err != nil || json.Unmarshal(b, &view) != nil {
+		return w
+	}
+	names, data := map[string]bool{}, map[string]module.Request{}
+	walkStrings(view, func(s string) { identifiers(s, true, names) })
+	var need func(name string)
+	need = func(name string) {
+		r, ok := w.Data[name]
+		if _, done := data[name]; !ok || done {
+			return
+		}
+		data[name] = r
+		for _, d := range dependencies(r, w.Data) {
+			need(d)
+		}
+	}
+	for name := range names {
+		need(name)
+	}
+	c := *w
+	c.Data = data
+	return &c
 }
 
 func dependencies(r module.Request, all map[string]module.Request) []string {

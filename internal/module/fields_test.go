@@ -90,7 +90,41 @@ view:
 	if got := w.Arrange([]string{"stats-2", "stats"}, []string{"Up"}).View; len(got) != 2 || len(got[0].Items) != 1 || got[0].Items[0].Label != "Up" || len(got[1].Items) != 1 {
 		t.Errorf("blocks and values: %+v", got)
 	}
-	if got := w.LocalParts("xx", map[string]string{"Disks": "D", "CPU": "C"}); got[1].Label != "D" || got[1].ID != "Disks" || got[0].Fields[0] != (Field{"CPU", "C"}) {
+	if got := w.LocalParts("xx", map[string]string{"Disks": "D", "CPU": "C"}); got[1].Label != "D" || got[1].ID != "Disks" || got[0].Fields[0] != (Field{ID: "CPU", Label: "C"}) {
 		t.Errorf("translated: %+v", got)
+	}
+}
+
+func TestHidden(t *testing.T) {
+	w, err := ParseWidget(`
+id: x
+name: X
+view:
+  - {type: stats, items: [{label: A, value: a}, {label: B, value: b, hidden: true}]}
+  - {type: chart, name: More, hidden: true, values: a}
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shape := func(parts, fields []string) (out []string) {
+		for _, b := range w.Arrange(parts, fields).View {
+			out = append(out, b.Type)
+			for _, e := range b.Items {
+				out = append(out, e.Label)
+			}
+		}
+		return out
+	}
+	for _, c := range []struct{ parts, fields, want []string }{
+		{nil, nil, []string{"stats", "A"}},
+		{nil, []string{"B", "A"}, []string{"stats", "B", "A"}},
+		{[]string{"More", "stats"}, nil, []string{"chart", "stats", "A"}},
+	} {
+		if got := shape(c.parts, c.fields); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%v %v: %v", c.parts, c.fields, got)
+		}
+	}
+	if p := w.Parts(); p[0].Hidden || !p[1].Hidden || p[0].Fields[0].Hidden || !p[0].Fields[1].Hidden {
+		t.Errorf("parts %+v", p)
 	}
 }

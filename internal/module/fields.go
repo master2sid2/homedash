@@ -10,6 +10,8 @@ import (
 type Field struct {
 	ID    string `json:"id"` // the English label
 	Label string `json:"label"`
+
+	Hidden bool `json:"hidden,omitempty"` // off until chosen
 }
 
 // fieldOf returns the name of an entry; one whose label is computed has none.
@@ -29,7 +31,8 @@ func hasFields(b Block) bool {
 type Part struct {
 	ID     string  `json:"id"`
 	Type   string  `json:"type"`
-	Label  string  `json:"label,omitempty"` // empty = named after the type
+	Label  string  `json:"label,omitempty"`  // empty = named after the type
+	Hidden bool    `json:"hidden,omitempty"` // off until chosen
 	Fields []Field `json:"fields,omitempty"`
 
 	blocks []Block
@@ -43,10 +46,11 @@ func (w *Widget) Parts() []Part {
 	count, listed := map[string]int{}, map[string]bool{}
 	for _, b := range w.View {
 		var ids []string
+		var fields []Field
 		if hasFields(b) {
 			for _, e := range b.Items {
 				if id := fieldOf(e); id != "" {
-					ids = append(ids, id)
+					ids, fields = append(ids, id), append(fields, Field{ID: id, Label: id, Hidden: e.Hidden})
 				}
 			}
 		}
@@ -66,14 +70,14 @@ func (w *Widget) Parts() []Part {
 				}
 			}
 			at = len(parts)
-			parts = append(parts, Part{ID: id, Type: b.Type, Label: b.Name})
+			parts = append(parts, Part{ID: id, Type: b.Type, Label: b.Name, Hidden: b.Hidden})
 		}
 		p := &parts[at]
 		p.blocks = append(p.blocks, b)
-		for _, id := range ids {
-			if !listed[id] {
-				listed[id] = true
-				p.Fields = append(p.Fields, Field{ID: id, Label: id})
+		for _, f := range fields {
+			if !listed[f.ID] {
+				listed[f.ID] = true
+				p.Fields = append(p.Fields, f)
 			}
 		}
 	}
@@ -95,15 +99,12 @@ func (w *Widget) LocalParts(lang string, shared map[string]string) []Part {
 
 // Arrange returns a copy that shows only the given parts and values, each in
 // the given order. An empty list, or one with nothing the widget has, means all
-// of them. Call it before Localize.
+// that are not hidden by the definition. Call it before Localize.
 func (w *Widget) Arrange(parts, fields []string) *Widget {
 	return w.withParts(parts).withFields(fields)
 }
 
 func (w *Widget) withParts(ids []string) *Widget {
-	if len(ids) == 0 {
-		return w
-	}
 	var view []Block
 	all := w.Parts()
 	for i, id := range ids {
@@ -111,6 +112,9 @@ func (w *Widget) withParts(ids []string) *Widget {
 		if at >= 0 && !slices.Contains(ids[:i], id) {
 			view = append(view, all[at].blocks...)
 		}
+	}
+	if len(view) == 0 {
+		view = slices.DeleteFunc(slices.Clone(w.View), func(b Block) bool { return b.Hidden })
 	}
 	if len(view) == 0 {
 		return w
@@ -121,13 +125,14 @@ func (w *Widget) withParts(ids []string) *Widget {
 }
 
 // withFields chooses inside every block on its own: one without any of the
-// values stays as it is. Entries without a name come after the chosen ones.
+// values shows all that are not hidden. Entries without a name come after the chosen ones.
 func (w *Widget) withFields(ids []string) *Widget {
 	c := *w
 	c.View = slices.Clone(w.View)
 	for i := range c.View {
 		b := &c.View[i]
 		if !hasFields(*b) || !slices.ContainsFunc(b.Items, func(e Entry) bool { return fieldOf(e) != "" && slices.Contains(ids, fieldOf(e)) }) {
+			b.Items = slices.DeleteFunc(slices.Clone(b.Items), func(e Entry) bool { return e.Hidden })
 			continue
 		}
 		var items, unnamed []Entry

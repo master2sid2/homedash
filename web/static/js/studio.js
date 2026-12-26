@@ -303,7 +303,7 @@ export async function openStudio(id) {
     const draw = () => {
       const used = ENTRY_FIELDS.filter((k) => e[k] !== undefined || k === 'label' || k === 'value');
       const rest = ENTRY_FIELDS.filter((k) => !used.includes(k));
-      fill(el, used.map((k) => exprInput(e, k)), h('div', { class: 'row' }, rest.length ? btn(t('studio.add_field'), 'plus', (ev) => menu(ev.currentTarget, rest.map((k) => ({ label: t(`studio.f_${k}`), run: () => { e[k] = ''; draw(); } }))), 'small ghost') : null, onDelete && btn(t('common.delete'), 'trash-2', onDelete, 'small ghost')));
+      fill(el, used.map((k) => exprInput(e, k)), onDelete && toggle(t('studio.hidden'), !!e.hidden, (v) => setField(e, 'hidden')(v || '')), h('div', { class: 'row' }, rest.length ? btn(t('studio.add_field'), 'plus', (ev) => menu(ev.currentTarget, rest.map((k) => ({ label: t(`studio.f_${k}`), run: () => { e[k] = ''; draw(); } }))), 'small ghost') : null, onDelete && btn(t('common.delete'), 'trash-2', onDelete, 'small ghost')));
     };
     draw();
     return el;
@@ -342,7 +342,7 @@ export async function openStudio(id) {
       parts.push(BLOCK_FIELDS[b.type].map((k) => exprInput(b, k)));
       if (b.type === 'text') parts.push(toggle('Markdown', b.format === 'markdown', (v) => setField(b, 'format')(v ? 'markdown' : '')));
     }
-    parts.push(exprInput(b, 'when'));
+    parts.push(exprInput(b, 'when'), toggle(t('studio.hidden'), !!b.hidden, (v) => setField(b, 'hidden')(v || ''), t('studio.hidden_help')));
     return parts;
   }
 

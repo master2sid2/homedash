@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/master2sid2/homedash/internal/board"
@@ -74,5 +75,35 @@ func TestFieldsTravel(t *testing.T) {
 	f.apply(&it)
 	if !slices.Equal(it.Style.Fields, []string{"Clients"}) || !slices.Equal(it.Style.Blocks, []string{"stats"}) {
 		t.Errorf("assistant: %+v", it.Style)
+	}
+}
+
+// A request is sent only when something on the screen needs it.
+func TestUnusedRequests(t *testing.T) {
+	var mu sync.Mutex
+	var asked []string
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		asked = append(asked, r.URL.Path)
+		mu.Unlock()
+		_, _ = w.Write([]byte(`{"session":{"sid":"s"},"queries":{},"clients":{},"history":[{"timestamp":1,"total":2}]}`))
+	}))
+	defer api.Close()
+	e := start(t, false)
+	draft := `{"widget":"pihole","options":{"url":"` + api.URL + `","password":"p"},"blocks":`
+	for _, c := range []struct {
+		blocks string
+		want   []string
+	}{
+		{`[]`, []string{"/api/auth", "/api/stats/summary"}},
+		{`["Queries chart"]`, []string{"/api/history"}}, // the login is cached
+	} {
+		asked = nil
+		if b := e.call("POST", "/api/render?lang=en", draft+c.blocks+`}`, 200, ui); !strings.Contains(b, `"problems":[]`) {
+			t.Error(b)
+		}
+		if !slices.Equal(asked, c.want) {
+			t.Errorf("%s: %v", c.blocks, asked)
+		}
 	}
 }

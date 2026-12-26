@@ -62,6 +62,7 @@ type Request struct {
 
 // Entry is one line, tile, bar or ring of a block.
 type Entry struct {
+	Hidden  bool   `yaml:"hidden,omitempty" json:"hidden,omitempty"` // offered in the settings, off until chosen
 	When    string `yaml:"when,omitempty" json:"when,omitempty"`
 	Label   string `yaml:"label,omitempty" json:"label,omitempty"`
 	Value   string `yaml:"value,omitempty" json:"value,omitempty"`
@@ -85,7 +86,8 @@ type Column struct {
 // Block is one visual part of a widget.
 type Block struct {
 	Type    string   `yaml:"type" json:"type"`
-	Name    string   `yaml:"name,omitempty" json:"name,omitempty"` // shown in the settings of a placed widget
+	Name    string   `yaml:"name,omitempty" json:"name,omitempty"`     // shown in the settings of a placed widget
+	Hidden  bool     `yaml:"hidden,omitempty" json:"hidden,omitempty"` // offered in the settings, off until chosen
 	When    string   `yaml:"when,omitempty" json:"when,omitempty"`
 	Items   []Entry  `yaml:"items,omitempty" json:"items,omitempty"`
 	Each    string   `yaml:"each,omitempty" json:"each,omitempty"`
