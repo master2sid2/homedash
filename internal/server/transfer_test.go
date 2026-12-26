@@ -12,6 +12,7 @@ import (
 
 	"github.com/master2sid2/homedash/internal/board"
 	"github.com/master2sid2/homedash/internal/module"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/source"
 	"github.com/master2sid2/homedash/internal/store"
 
@@ -22,7 +23,7 @@ import (
 func service(t *testing.T) *Service {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), filepath.Join(dir, "secret.key"))
+	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), secret.Key{File: filepath.Join(dir, "secret.key")})
 	if err != nil {
 		t.Fatal(err)
 	}

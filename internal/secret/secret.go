@@ -28,15 +28,30 @@ var (
 // Box seals and opens values with one key (AES-256-GCM).
 type Box struct{ aead cipher.AEAD }
 
-// Load reads the key file: any text of at least 32 characters.
-func Load(path string) (*Box, error) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
+// Key says where the key comes from: Text itself or, when that is empty, a File.
+type Key struct{ Text, File string }
+
+// String names the source for messages, never the key.
+func (k Key) String() string {
+	if k.Text != "" {
+		return "HOMEDASH_SECRET_KEY"
 	}
-	text := strings.TrimSpace(string(b))
+	return k.File
+}
+
+// Load reads the key: any text of at least 32 characters.
+func Load(k Key) (*Box, error) {
+	text := k.Text
+	if text == "" {
+		b, err := os.ReadFile(k.File)
+		if err != nil {
+			return nil, err
+		}
+		text = string(b)
+	}
+	text = strings.TrimSpace(text)
 	if len(text) < minText {
-		return nil, fmt.Errorf("%s: a key needs at least %d characters", path, minText)
+		return nil, fmt.Errorf("%s: a key needs at least %d characters, for example from \"openssl rand -base64 32\"", k, minText)
 	}
 	key := sha256.Sum256([]byte(text))
 	block, err := aes.NewCipher(key[:])
@@ -63,7 +78,7 @@ func Create(path string) (*Box, error) {
 	if err = errors.Join(err, f.Sync(), f.Close()); err != nil {
 		return nil, err
 	}
-	return Load(path)
+	return Load(Key{File: path})
 }
 
 // IsSealed reports whether v looks like the result of Seal.

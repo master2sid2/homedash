@@ -18,24 +18,24 @@ const (
 
 // unlock loads the key, or creates it for a database that has none yet, and
 // seals the secrets an older version has stored as plain text.
-func (s *Store) unlock(ctx context.Context, keyFile string) error {
+func (s *Store) unlock(ctx context.Context, key secret.Key) error {
 	check, err := s.Value(ctx, keyCheck)
 	if err != nil {
 		return err
 	}
-	s.box, err = secret.Load(keyFile)
+	s.box, err = secret.Load(key)
 	if errors.Is(err, fs.ErrNotExist) {
 		if check != "" {
-			return fmt.Errorf("the key of the stored passwords, %s, is missing: put it back, or run \"homedash secrets reset\" to forget the passwords", keyFile)
+			return fmt.Errorf("the key of the stored passwords, %s, is missing: put it back or set HOMEDASH_SECRET_KEY, or run \"homedash secrets reset\" to forget the passwords", key)
 		}
-		s.box, err = secret.Create(keyFile)
+		s.box, err = secret.Create(key.File)
 	}
 	if err != nil {
 		return fmt.Errorf("key of the stored passwords: %w", err)
 	}
 	if check != "" {
 		if _, err := s.box.Open(check); err != nil {
-			return fmt.Errorf("%s is not the key the stored passwords were encrypted with", keyFile)
+			return fmt.Errorf("%s is not the key the stored passwords were encrypted with", key)
 		}
 	} else if err := s.tx(ctx, func(tx *sql.Tx) error {
 		if err := mapSecrets(ctx, tx, s.seal); err != nil {

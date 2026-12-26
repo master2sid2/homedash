@@ -156,8 +156,13 @@ and create tokens. Keep it in a trusted network or behind a proxy with authentic
 
 Passwords and keys are never sent to the page. In the database they are encrypted (AES-256-GCM) with the key in
 `<data-dir>/secret.key`, which is created at the first start. So a copy of the database alone gives nothing away, but
-whoever has the whole data directory has both; `-secret-key-file` keeps the key elsewhere, for example in a Docker secret.
-**Back up the key together with the database**: without it the board does not start until `homedash secrets reset`
+whoever has the whole data directory has both. To keep the key elsewhere:
+
+- `HOMEDASH_SECRET_KEY` holds the key itself, at least 32 characters (`openssl rand -base64 32`). No file is written then.
+- `HOMEDASH_SECRET_KEY_FILE` (`-secret-key-file`) is the path of a file with it, for example a Docker secret.
+
+To move from the file to the variable, put the content of `secret.key` into it, restart and delete the file.
+**Back up the key as well as the database**: without it the board does not start until `homedash secrets reset`
 has made it forget the passwords.
 
 Opening the board by a host name requires `-allowed-hosts` (`HOMEDASH_ALLOWED_HOSTS`);
