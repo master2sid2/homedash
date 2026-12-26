@@ -19,6 +19,7 @@ import (
 	_ "modernc.org/sqlite" // database driver
 
 	"github.com/master2sid2/homedash/internal/board"
+	"github.com/master2sid2/homedash/internal/secret"
 )
 
 // Errors returned to callers.
@@ -55,14 +56,33 @@ var migrations = []string{
 	`ALTER TABLE items ADD COLUMN parent TEXT NOT NULL DEFAULT '';
 	ALTER TABLE pages ADD COLUMN source TEXT NOT NULL DEFAULT '';
 	ALTER TABLE pages ADD COLUMN locked INTEGER NOT NULL DEFAULT 0;`,
+	// Secrets are encrypted (see unlock). The number keeps older programs from
+	// taking the sealed text for a password.
+	`SELECT 1;`,
 }
 
 // Store is the SQLite storage.
-type Store struct{ db *sql.DB }
+type Store struct {
+	db  *sql.DB
+	box *secret.Box
+}
 
-// Open opens (and migrates) the database file.
-func Open(ctx context.Context, path string) (*Store, error) {
-	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_txlock=immediate")
+// Open opens (and migrates) the database file. The key in keyFile encrypts the
+// secrets of the widgets; it is created for a new database.
+func Open(ctx context.Context, path, keyFile string) (*Store, error) {
+	s, err := open(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.unlock(ctx, keyFile); err != nil {
+		_ = s.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+func open(ctx context.Context, path string) (*Store, error) {
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=secure_delete(1)&_txlock=immediate")
 	if err != nil {
 		return nil, err
 	}
@@ -170,15 +190,15 @@ func scanPage(sc interface{ Scan(...any) error }) (board.Page, error) {
 }
 
 // Pages returns every page with its items.
-func (s *Store) Pages(ctx context.Context) ([]board.Page, error) { return loadPages(ctx, s.db, 0) }
+func (s *Store) Pages(ctx context.Context) ([]board.Page, error) { return s.loadPages(ctx, s.db, 0) }
 
 // Page returns one page.
 func (s *Store) Page(ctx context.Context, id int64) (board.Page, error) {
-	return loadPage(ctx, s.db, id)
+	return s.loadPage(ctx, s.db, id)
 }
 
-func loadPage(ctx context.Context, q querier, id int64) (board.Page, error) {
-	ps, err := loadPages(ctx, q, id)
+func (s *Store) loadPage(ctx context.Context, q querier, id int64) (board.Page, error) {
+	ps, err := s.loadPages(ctx, q, id)
 	if err != nil {
 		return board.Page{}, err
 	}
@@ -188,7 +208,7 @@ func loadPage(ctx context.Context, q querier, id int64) (board.Page, error) {
 	return ps[0], nil
 }
 
-func loadPages(ctx context.Context, q querier, id int64) ([]board.Page, error) {
+func (s *Store) loadPages(ctx context.Context, q querier, id int64) ([]board.Page, error) {
 	pages := []board.Page{}
 	rows, err := q.QueryContext(ctx, "SELECT "+pageCols+" FROM pages WHERE ?1=0 OR id=?1 ORDER BY position,id", id)
 	if err != nil {
@@ -219,6 +239,9 @@ func loadPages(ctx context.Context, q querier, id int64) ([]board.Page, error) {
 		if err := rows.Scan(&pid, &it.ID, &it.Widget, &it.Parent, &it.Title, &it.Icon, &it.Href, &it.X, &it.Y, &it.W, &it.H, &opts, &style); err != nil {
 			return nil, err
 		}
+		if opts, err = s.open(opts); err != nil {
+			return nil, fmt.Errorf("widget %s: %w", it.ID, err)
+		}
 		if err := errors.Join(json.Unmarshal([]byte(opts), &it.Options), json.Unmarshal([]byte(style), &it.Style)); err != nil {
 			return nil, err
 		}
@@ -242,13 +265,17 @@ func slugErr(err error) error {
 	return err
 }
 
-func writeItems(ctx context.Context, tx *sql.Tx, p board.Page) error {
+func (s *Store) writeItems(ctx context.Context, tx *sql.Tx, p board.Page) error {
 	if _, err := tx.ExecContext(ctx, "DELETE FROM items WHERE page_id=?", p.ID); err != nil {
 		return err
 	}
 	for _, it := range p.Items {
+		opts, err := s.seal(toJSON(it.Options))
+		if err != nil {
+			return err
+		}
 		if _, err := tx.ExecContext(ctx, "INSERT INTO items(page_id,id,widget,parent,title,icon,href,x,y,w,h,options,style) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-			p.ID, it.ID, it.Widget, it.Parent, it.Title, it.Icon, it.Href, it.X, it.Y, it.W, it.H, toJSON(it.Options), toJSON(it.Style)); err != nil {
+			p.ID, it.ID, it.Widget, it.Parent, it.Title, it.Icon, it.Href, it.X, it.Y, it.W, it.H, opts, toJSON(it.Style)); err != nil {
 			return err
 		}
 	}
@@ -259,13 +286,13 @@ func writeItems(ctx context.Context, tx *sql.Tx, p board.Page) error {
 func (s *Store) CreatePage(ctx context.Context, p board.Page) (board.Page, error) {
 	var out board.Page
 	err := s.tx(ctx, func(tx *sql.Tx) (err error) {
-		out, err = createPage(ctx, tx, p)
+		out, err = s.createPage(ctx, tx, p)
 		return err
 	})
 	return out, err
 }
 
-func createPage(ctx context.Context, tx *sql.Tx, p board.Page) (out board.Page, err error) {
+func (s *Store) createPage(ctx context.Context, tx *sql.Tx, p board.Page) (out board.Page, err error) {
 	err = func() error {
 		base := p.Slug
 		for n := 2; ; n++ {
@@ -287,10 +314,10 @@ func createPage(ctx context.Context, tx *sql.Tx, p board.Page) (out board.Page, 
 		if p.ID, err = res.LastInsertId(); err != nil {
 			return err
 		}
-		if err := writeItems(ctx, tx, p); err != nil {
+		if err := s.writeItems(ctx, tx, p); err != nil {
 			return err
 		}
-		out, err = loadPage(ctx, tx, p.ID)
+		out, err = s.loadPage(ctx, tx, p.ID)
 		return err
 	}()
 	return out, err
@@ -302,22 +329,25 @@ func createPage(ctx context.Context, tx *sql.Tx, p board.Page) (out board.Page, 
 func (s *Store) UpdatePage(ctx context.Context, id, expect int64, actor string, fn func(*board.Page) error) (board.Page, error) {
 	var out board.Page
 	err := s.tx(ctx, func(tx *sql.Tx) (err error) {
-		out, err = updatePage(ctx, tx, id, expect, actor, fn)
+		out, err = s.updatePage(ctx, tx, id, expect, actor, fn)
 		return err
 	})
 	return out, err
 }
 
-func updatePage(ctx context.Context, tx *sql.Tx, id, expect int64, actor string, fn func(*board.Page) error) (out board.Page, err error) {
+func (s *Store) updatePage(ctx context.Context, tx *sql.Tx, id, expect int64, actor string, fn func(*board.Page) error) (out board.Page, err error) {
 	err = func() error {
-		p, err := loadPage(ctx, tx, id)
+		p, err := s.loadPage(ctx, tx, id)
 		if err != nil {
 			return err
 		}
 		if expect != 0 && expect != p.Version {
 			return ErrConflict
 		}
-		before := toJSON(p)
+		before, err := s.seal(toJSON(p))
+		if err != nil {
+			return err
+		}
 		if err := fn(&p); err != nil {
 			return err
 		}
@@ -329,7 +359,7 @@ func updatePage(ctx context.Context, tx *sql.Tx, id, expect int64, actor string,
 			return slugErr(err)
 		}
 		p.ID = id
-		if err := writeItems(ctx, tx, p); err != nil {
+		if err := s.writeItems(ctx, tx, p); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, "INSERT INTO revisions(page_id,created_at,actor,snapshot) VALUES(?,?,?,?)", id, time.Now().Unix(), actor, before); err != nil {
@@ -338,7 +368,7 @@ func updatePage(ctx context.Context, tx *sql.Tx, id, expect int64, actor string,
 		if _, err := tx.ExecContext(ctx, "DELETE FROM revisions WHERE page_id=?1 AND id NOT IN (SELECT id FROM revisions WHERE page_id=?1 ORDER BY id DESC LIMIT ?2)", id, keepRevisions); err != nil {
 			return err
 		}
-		out, err = loadPage(ctx, tx, id)
+		out, err = s.loadPage(ctx, tx, id)
 		return err
 	}()
 	return out, err
@@ -356,14 +386,14 @@ func (s *Store) DeletePage(ctx context.Context, id int64, keep func(asset string
 		if n == 0 {
 			return ErrLastPage
 		}
-		return deletePage(ctx, tx, id, keep)
+		return s.deletePage(ctx, tx, id, keep)
 	})
 }
 
 var uploadRe = regexp.MustCompile(`/uploads/([0-9a-f]{24})`)
 
-func deletePage(ctx context.Context, tx *sql.Tx, id int64, keep func(asset string) bool) error {
-	p, err := loadPage(ctx, tx, id)
+func (s *Store) deletePage(ctx context.Context, tx *sql.Tx, id int64, keep func(asset string) bool) error {
+	p, err := s.loadPage(ctx, tx, id)
 	if err != nil {
 		return err
 	}
@@ -373,12 +403,12 @@ func deletePage(ctx context.Context, tx *sql.Tx, id int64, keep func(asset strin
 		return err
 	}
 	for rows.Next() {
-		var s string
-		if err := rows.Scan(&s); err != nil {
+		var snapshot string
+		if err := rows.Scan(&snapshot); err != nil {
 			_ = rows.Close()
 			return err
 		}
-		used += s
+		used += snapshot
 	}
 	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
 		return err
@@ -456,6 +486,9 @@ func (s *Store) RestoreRevision(ctx context.Context, pageID, revID int64, actor 
 		return board.Page{}, ErrNotFound
 	}
 	if err != nil {
+		return board.Page{}, err
+	}
+	if raw, err = s.open(raw); err != nil {
 		return board.Page{}, err
 	}
 	var old board.Page

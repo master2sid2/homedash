@@ -1,6 +1,11 @@
 package board
 
-// Secret option values are stored as {"$secret": "value"}. The marker travels
+import (
+	"encoding/json"
+	"strings"
+)
+
+// Secret option values are kept as {"$secret": "value"}; the store encrypts the value. The marker travels
 // with the value, so masking works even when the widget definition that
 // declared the option as secret is gone. Clients only ever see
 // {"$secret": true}, which on the way back means "keep the stored value".
@@ -52,6 +57,35 @@ func walk(v any, fn func(value string, masked bool) any) any {
 		return out
 	}
 	return v
+}
+
+// MapSecrets replaces every secret inside a JSON text with fn's result.
+func MapSecrets(raw string, fn func(value string) (any, error)) (string, error) {
+	if !strings.Contains(raw, `"`+secretKey+`"`) {
+		return raw, nil
+	}
+	var v any
+	d := json.NewDecoder(strings.NewReader(raw))
+	d.UseNumber()
+	if err := d.Decode(&v); err != nil {
+		return "", err
+	}
+	var failed error
+	v = walk(v, func(s string, masked bool) any {
+		if masked {
+			return map[string]any{secretKey: true}
+		}
+		out, err := fn(s)
+		if err != nil {
+			failed = err
+		}
+		return out
+	})
+	if failed != nil {
+		return "", failed
+	}
+	b, err := json.Marshal(v)
+	return string(b), err
 }
 
 // MaskOptions hides secret values for API responses.
