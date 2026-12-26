@@ -19,6 +19,12 @@ data:
     args:
       urls: "{{ map(options.targets, .url) }}"
 view:
+  - type: stats
+    name: Summary
+    hidden: true
+    items:
+      - {label: Available, value: "{{ count(checks ?? [], .up) }}/{{ len(checks ?? []) }}", color: "{{ any(checks ?? [], !.up) ? 'bad' : '' }}"}
+      - {label: Latency, value: "{{ let up = filter(checks ?? [], .up); len(up) == 0 ? '' : number(sum(up, .latency) / len(up), 0) + ' ms' }}"}
   - type: list
     each: checks ?? []
     row:

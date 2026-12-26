@@ -51,6 +51,12 @@ view:
       - {label: Load, value: "{{ let i = ws?.info ?? info; number(i?.loadavg?.[0], 2) }}"}
       - {label: Alerts, value: "{{ count(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) }}", color: "{{ any(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false)) ? 'warn' : '' }}"}
       - {label: Uptime, value: "{{ let i = ws?.info ?? info; elapsed(i?.uptime_seconds) }}"}
+      - {label: Free space, hidden: true, value: "{{ bytes(sum(ws?.pools ?? pools ?? [], .free ?? 0)) }}"}
+      - {label: Used space, hidden: true, value: "{{ bytes(sum(ws?.pools ?? pools ?? [], .allocated ?? 0)) }}"}
+      - {label: Memory, hidden: true, value: "{{ let i = ws?.info ?? info; bytes(i?.physmem) }}"}
+      - {label: Cores, hidden: true, value: "{{ let i = ws?.info ?? info; i?.cores }}"}
+      - {label: Version, hidden: true, value: "{{ let i = ws?.info ?? info; i?.version }}"}
+      - {label: Host name, hidden: true, value: "{{ let i = ws?.info ?? info; i?.hostname }}"}
   - type: progress
     name: Pools
     each: ws?.pools ?? pools
@@ -60,3 +66,11 @@ view:
       percent: share(item.allocated, item.size)
       color: "{{ item.healthy ?? true ? '' : 'bad' }}"
     empty: No pools
+  - type: list
+    name: Alerts
+    hidden: true
+    each: filter(ws?.alerts ?? alerts ?? [], !(.dismissed ?? false))
+    row:
+      label: "{{ item.formatted ?? item.text ?? '' }}"
+      status: "{{ item.level in ['INFO', 'NOTICE'] ? 'muted' : item.level == 'WARNING' ? 'warn' : 'bad' }}"
+    empty: No alerts

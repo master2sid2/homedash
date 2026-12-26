@@ -23,12 +23,22 @@ data:
   torrents:
     url: "{{ options.url }}/api/v2/torrents/info?filter=downloading"
     headers: {Cookie: "{{ login == nil ? '' : split(login.headers['set-cookie'] ?? '', ';')[0] }}"}
+  main:
+    url: "{{ options.url }}/api/v2/sync/maindata"
+    headers: {Cookie: "{{ login == nil ? '' : split(login.headers['set-cookie'] ?? '', ';')[0] }}"}
 view:
   - type: stats
     items:
       - {label: Down, value: "{{ bytes(transfer.dl_info_speed) }}/s"}
       - {label: Up, value: "{{ bytes(transfer.up_info_speed) }}/s"}
       - {label: Active, value: "{{ len(torrents) }}"}
+      - {label: Seeding, hidden: true, value: "{{ count(values(main.torrents ?? {}), .state in ['uploading', 'stalledUP', 'forcedUP']) }}"}
+      - {label: Total, hidden: true, value: "{{ len(main.torrents ?? {}) }}"}
+      - {label: Free space, hidden: true, value: "{{ bytes(main.server_state.free_space_on_disk) }}"}
+      - {label: Ratio, hidden: true, value: "{{ main.server_state.global_ratio }}"}
+      - {label: Downloaded, hidden: true, value: "{{ bytes(transfer.dl_info_data) }}"}
+      - {label: Uploaded, hidden: true, value: "{{ bytes(transfer.up_info_data) }}"}
+      - {label: DHT nodes, hidden: true, value: "{{ number(transfer.dht_nodes) }}"}
   - type: progress
     name: Torrents
     each: torrents

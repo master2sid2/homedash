@@ -35,6 +35,11 @@ data:
     json: {interface: "{{ replace(options.interfaces, ' ', '') }}", once: ""}
     insecure: "{{ options.insecure }}"
     full: true
+  leases:
+    url: "{{ options.url }}/rest/ip/dhcp-server/lease"
+    headers: {Authorization: "{{ basic(options.username, options.password) }}"}
+    insecure: "{{ options.insecure }}"
+    cache: 1m
 view:
   - type: stats
     items:
@@ -44,6 +49,15 @@ view:
         when: health.status == 200 && any(health.body, .name in ['temperature', 'cpu-temperature'])
         value: "{{ find(health.body, .name in ['temperature', 'cpu-temperature']).value }}°"
       - {label: Uptime, value: "{{ join(split(replace(replace(sys.uptime, 'w', 'w '), 'd', 'd '), ' ')[:2], ' ') }}"}
+      - {label: Free space, hidden: true, value: "{{ bytes(sys['free-hdd-space']) }}"}
+      - {label: Cores, hidden: true, value: "{{ sys['cpu-count'] }}"}
+      - {label: DHCP clients, hidden: true, value: "{{ count(leases, .status == 'bound') }}"}
+      - label: Voltage
+        hidden: true
+        when: health.status == 200 && any(health.body, .name == 'voltage')
+        value: "{{ find(health.body, .name == 'voltage').value }} V"
+      - {label: Version, hidden: true, value: "{{ split(sys.version, ' ')[0] }}"}
+      - {label: Model, hidden: true, value: "{{ sys['board-name'] }}"}
   - type: list
     name: Traffic
     when: options.interfaces != ""

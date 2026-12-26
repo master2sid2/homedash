@@ -65,6 +65,10 @@ view:
         value: "{{ number(max(filter(sw.cw_temp, {# < 200})), 0) }}°"
       - {label: PoE, when: "len(sw.poe) > 0", value: "{{ number(sum(sw.poe), 0) }} W"}
       - {label: Uptime, value: "{{ elapsed(sw.uptime) }}"}
+      - {label: Down, hidden: true, value: "{{ bits(sum(filter(sw.rows, .type == 6 || .type == 117 || .type == 62), .in_rate ?? 0) * 8) + '/s' }}"}
+      - {label: Up, hidden: true, value: "{{ bits(sum(filter(sw.rows, .type == 6 || .type == 117 || .type == 62), .out_rate ?? 0) * 8) + '/s' }}"}
+      - {label: Ports off, hidden: true, value: "{{ count(sw.rows, .admin == 2 && (.type == 6 || .type == 117 || .type == 62)) }}"}
+      - {label: Host name, hidden: true, value: "{{ sw.name }}"}
   - type: cells
     name: Ports
     each: filter(sw.rows, .type == 6 || .type == 117 || .type == 62)

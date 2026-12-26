@@ -17,6 +17,14 @@ data:
   summary:
     url: "{{ options.url }}/api/stats/summary"
     headers: {X-FTL-SID: "{{ auth?.session?.sid ?? '' }}"}
+  history:
+    url: "{{ options.url }}/api/history"
+    headers: {X-FTL-SID: "{{ auth?.session?.sid ?? '' }}"}
+    cache: 5m
+  top:
+    url: "{{ options.url }}/api/stats/top_domains?blocked=true&count=8"
+    headers: {X-FTL-SID: "{{ auth?.session?.sid ?? '' }}"}
+    cache: 1m
 view:
   - type: stats
     items:
@@ -24,3 +32,22 @@ view:
       - {label: Blocked, value: "{{ number(summary.queries.blocked) }}"}
       - {label: Share, value: "{{ percent(summary.queries.percent_blocked, 1) }}"}
       - {label: Clients, value: "{{ number(summary.clients.active) }}"}
+      - {label: All clients, hidden: true, value: "{{ number(summary.clients.total) }}"}
+      - {label: Cached, hidden: true, value: "{{ number(summary.queries.cached) }}"}
+      - {label: Forwarded, hidden: true, value: "{{ number(summary.queries.forwarded) }}"}
+      - {label: Unique domains, hidden: true, value: "{{ number(summary.queries.unique_domains) }}"}
+      - {label: Domains on lists, hidden: true, value: "{{ number(summary.gravity.domains_being_blocked) }}"}
+      - {label: Lists updated, hidden: true, value: "{{ ago(summary.gravity.last_update) }}"}
+  - type: chart
+    name: Queries chart
+    hidden: true
+    kind: area
+    label: Queries
+    values: map(history.history, .total)
+    labels: map(history.history, datetime(.timestamp, 'HH:mm'))
+  - type: list
+    name: Top blocked
+    hidden: true
+    each: top.domains
+    limit: 8
+    row: {label: "{{ item.domain }}", value: "{{ number(item.count) }}"}

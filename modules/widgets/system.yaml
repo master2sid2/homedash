@@ -22,6 +22,7 @@ view:
     items:
       - {label: CPU, value: "{{ percent(sys.cpu) }}", percent: sys.cpu, note: "{{ sys.temperature == nil ? '' : number(sys.temperature, 0) + '°' }}"}
       - {label: Memory, value: "{{ percent(sys.mem_percent) }}", percent: sys.mem_percent, note: "{{ bytes(sys.mem_used) }}"}
+      - {label: Swap, hidden: true, value: "{{ percent(share(sys.swap_used, sys.swap_total) ?? 0) }}", percent: "share(sys.swap_used, sys.swap_total) ?? 0", note: "{{ bytes(sys.swap_used) }}"}
   - type: progress
     name: Disks
     each: sys.disks
@@ -39,3 +40,22 @@ view:
       - {label: Down, value: "{{ bytes(sys.net_rx) }}/s"}
       - {label: Up, value: "{{ bytes(sys.net_tx) }}/s"}
       - {label: Uptime, value: "{{ elapsed(sys.uptime) }}"}
+      - {label: Load, hidden: true, value: "{{ number(sys.load?.[0] ?? 0, 2) }}"}
+      - {label: Cores, hidden: true, value: "{{ sys.cores }}"}
+      - {label: Temperature, hidden: true, value: "{{ sys.temperature == nil ? '' : number(sys.temperature, 0) + '°' }}"}
+      - {label: Free memory, hidden: true, value: "{{ bytes(sys.mem_total - sys.mem_used) }}"}
+      - {label: Host name, hidden: true, value: "{{ sys.hostname }}"}
+  - type: chart
+    name: Memory chart
+    hidden: true
+    kind: area
+    label: Memory
+    values: sys.history.mem
+    unit: "%"
+  - type: chart
+    name: Network chart
+    hidden: true
+    kind: area
+    label: Down
+    values: "map(sys.history.net_rx, # / 1048576)"
+    unit: MB/s
