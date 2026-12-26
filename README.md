@@ -9,9 +9,9 @@
 
 ![HomeDash: services, Proxmox, Portainer, Jellyfin, weather and a calendar on one page](docs/screenshots/board.png)
 
-Building a page takes a mouse and half a minute:
+This is the page above, built from an empty one with nothing but the browser:
 
-![Cutting the grid, dragging a calendar in, moving and resizing widgets, saving](docs/screenshots/editor.gif)
+![Marking places on an empty page, picking widgets, filling in addresses, choosing a background, saving](docs/screenshots/editor.gif)
 
 There are plenty of good dashboards, and I used them. What I kept missing was simple: I want to *see* the
 page while I build it. Not edit a config, reload, count columns and edit again, but open the
@@ -79,9 +79,15 @@ Every flag is also an environment variable: `-allowed-hosts` is `HOMEDASH_ALLOWE
 | Network | Traefik, Pi-hole, AdGuard Home, MikroTik, SNMP switches, Speedtest Tracker |
 | Media and home | Jellyfin, Emby, qBittorrent, Sonarr/Radarr, RTSP cameras, Home Assistant |
 
-A widget shows as many values as you like. In its settings you hide the ones you do not need and drag the rest into order.
+A widget shows as many values as you like, there is no limit of four or five. In its settings you hide the ones you do
+not need and drag the rest into order.
 
-Your own widget is one file in `<data-dir>/widgets`. It appears in the library within two seconds, without a restart:
+Is there no widget for your service? Make one in the browser: paste the address of an API and click the values you want
+to see. This one shows the air quality from [Open-Meteo](https://open-meteo.com), which needs no key:
+
+![Making an air quality widget: the address of the API, a large value, ten numbers and a chart, then hiding and ordering the values on the board](docs/screenshots/studio.gif)
+
+Every widget is one file in `<data-dir>/widgets`, which you can also write by hand. It appears in the library within two seconds, without a restart:
 
 ```yaml
 id: coffee
