@@ -15,6 +15,7 @@ import (
 	"github.com/master2sid2/homedash/internal/board"
 	"github.com/master2sid2/homedash/internal/module"
 	"github.com/master2sid2/homedash/internal/render"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/source"
 	"github.com/master2sid2/homedash/internal/store"
 	"github.com/master2sid2/homedash/modules"
@@ -31,7 +32,7 @@ type env struct {
 func start(t *testing.T, readOnly bool) env {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), filepath.Join(dir, "secret.key"))
+	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), secret.Key{File: filepath.Join(dir, "secret.key")})
 	if err != nil {
 		t.Fatal(err)
 	}

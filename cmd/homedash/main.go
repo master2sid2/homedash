@@ -24,6 +24,7 @@ import (
 	"github.com/master2sid2/homedash/internal/logging"
 	"github.com/master2sid2/homedash/internal/module"
 	"github.com/master2sid2/homedash/internal/render"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/server"
 	"github.com/master2sid2/homedash/internal/source"
 	"github.com/master2sid2/homedash/internal/store"
@@ -47,8 +48,14 @@ Usage:
   homedash healthcheck            exit 0 when the local server is healthy
   homedash version
 
+The environment variable HOMEDASH_SECRET_KEY (at least 32 characters) encrypts the
+stored passwords instead of a key file.
+
 Flags (each one can be set by the environment variable in brackets):
 `
+
+// secretKeyEnv is not a flag: the process list shows those.
+const secretKeyEnv = "HOMEDASH_SECRET_KEY"
 
 type config struct {
 	listen, dataDir, staticDir, allowedHosts      string
@@ -151,10 +158,18 @@ func run(args []string) error {
 }
 
 func openStore(ctx context.Context, c *config) (*store.Store, error) {
+	key := secret.Key{Text: strings.TrimSpace(os.Getenv(secretKeyEnv)), File: cmp.Or(c.keyFile, filepath.Join(c.dataDir, "secret.key"))}
+	if key.Text != "" && c.keyFile != "" {
+		return nil, fmt.Errorf("set either %s or -secret-key-file, not both", secretKeyEnv)
+	}
+	// Programs started later (ffmpeg, plugins) and provisioning files must not see it.
+	if err := os.Unsetenv(secretKeyEnv); err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(c.dataDir, 0o750); err != nil {
 		return nil, err
 	}
-	return store.Open(ctx, filepath.Join(c.dataDir, "homedash.db"), cmp.Or(c.keyFile, filepath.Join(c.dataDir, "secret.key")))
+	return store.Open(ctx, filepath.Join(c.dataDir, "homedash.db"), key)
 }
 
 func tokenCmd(f *flag.FlagSet, c *config, args []string) error {

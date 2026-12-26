@@ -67,14 +67,14 @@ type Store struct {
 	box *secret.Box
 }
 
-// Open opens (and migrates) the database file. The key in keyFile encrypts the
-// secrets of the widgets; it is created for a new database.
-func Open(ctx context.Context, path, keyFile string) (*Store, error) {
+// Open opens (and migrates) the database file. The key encrypts the secrets of
+// the widgets; a missing key file is created for a new database.
+func Open(ctx context.Context, path string, key secret.Key) (*Store, error) {
 	s, err := open(ctx, path)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.unlock(ctx, keyFile); err != nil {
+	if err := s.unlock(ctx, key); err != nil {
 		_ = s.Close()
 		return nil, err
 	}

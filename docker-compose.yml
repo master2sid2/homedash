@@ -8,6 +8,8 @@ services:
       TZ: Europe/Berlin
       # Names the board is opened by; localhost and IP addresses always work.
       HOMEDASH_ALLOWED_HOSTS: dash.example.com
+      # Encrypts the stored passwords; without it the key is a file in the data volume.
+      # HOMEDASH_SECRET_KEY: ${HOMEDASH_SECRET_KEY}
     volumes:
       - homedash-data:/data
 

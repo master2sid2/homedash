@@ -5,9 +5,11 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/master2sid2/homedash/internal/board"
+	"github.com/master2sid2/homedash/internal/secret"
 )
 
 func passwordOf(t *testing.T, s *Store) any {
@@ -39,7 +41,7 @@ func TestSecretsAreEncrypted(t *testing.T) {
 	}
 	_ = s.Close()
 
-	if s, err = Open(t.Context(), path, key); err != nil {
+	if s, err = Open(t.Context(), path, secret.Key{File: key}); err != nil {
 		t.Fatal(err)
 	}
 	if got := passwordOf(t, s); got != "hunter2-plain" {
@@ -62,21 +64,31 @@ func TestSecretsAreEncrypted(t *testing.T) {
 		t.Errorf("key file: %v %v", st, err)
 	}
 
+	// The same key as text, for example from the environment.
+	text, _ := os.ReadFile(key)
+	if s, err = Open(t.Context(), path, secret.Key{Text: string(text)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := passwordOf(t, s); got != "hunter2-plain" {
+		t.Errorf("with the key as text: %v", got)
+	}
+	_ = s.Close()
+
 	// Another key or none: refuse to start instead of losing the passwords.
 	other := path + ".other"
 	if err := os.WriteFile(other, bytes.Repeat([]byte("x"), 40), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{other, path + ".none"} {
+	for _, k := range []secret.Key{{File: other}, {File: path + ".none"}, {Text: strings.Repeat("y", 40)}, {Text: "short"}} {
 		if s, err := Open(t.Context(), path, k); err == nil {
 			_ = s.Close()
-			t.Errorf("opened with %s", k)
+			t.Errorf("opened with %v", k)
 		}
 	}
 	if err := ForgetSecrets(context.Background(), path); err != nil {
 		t.Fatal(err)
 	}
-	if s, err = Open(t.Context(), path, other); err != nil {
+	if s, err = Open(t.Context(), path, secret.Key{File: other}); err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = s.Close() }()
