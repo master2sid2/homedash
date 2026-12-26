@@ -46,7 +46,8 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { display: flex; align-items: center; gap: 6px; padding: 14px 24px 0; }
-.brand { font: 600 15px/1 var(--display); margin-right: 18px; letter-spacing: -.01em; white-space: nowrap; }
+.version { margin: 3px 18px 0 0; font: 500 10.5px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.brand { font: 600 15px/1 var(--display); margin-right: 8px; letter-spacing: -.01em; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .tabs a { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; color: var(--ink-2); white-space: nowrap; }
 .tabs a:hover { color: var(--ink); background: var(--line); }
