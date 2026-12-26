@@ -9,6 +9,10 @@
 
 ![HomeDash: services, Proxmox, Portainer, Jellyfin, weather and a calendar on one page](docs/screenshots/board.png)
 
+This is the page above, built from an empty one with nothing but the browser:
+
+![Marking places on an empty page, picking widgets, filling in addresses, choosing a background, saving](docs/screenshots/editor.gif)
+
 There are plenty of good dashboards, and I used them. What I kept missing was simple: I want to *see* the
 page while I build it. Not edit a config, reload, count columns and edit again, but open the
 board, press **Edit** and put things where they belong. So this is the dashboard the way I would like it:
@@ -42,7 +46,7 @@ If that sounds like your idea of a dashboard as well, welcome.
   </tr>
 </table>
 
-*Screenshots with made-up data.*
+*All pictures show made-up data.*
 
 ## Quick start
 
@@ -75,7 +79,15 @@ Every flag is also an environment variable: `-allowed-hosts` is `HOMEDASH_ALLOWE
 | Network | Traefik, Pi-hole, AdGuard Home, MikroTik, SNMP switches, Speedtest Tracker |
 | Media and home | Jellyfin, Emby, qBittorrent, Sonarr/Radarr, RTSP cameras, Home Assistant |
 
-Your own widget is one file in `<data-dir>/widgets`. It appears in the library within two seconds, without a restart:
+A widget shows as many values as you like, there is no limit of four or five. In its settings you hide the ones you do
+not need and drag the rest into order.
+
+Is there no widget for your service? Make one in the browser: paste the address of an API and click the values you want
+to see. This one shows the air quality from [Open-Meteo](https://open-meteo.com), which needs no key:
+
+![Making an air quality widget: the address of the API, a large value, ten numbers and a chart, then hiding and ordering the values on the board](docs/screenshots/studio.gif)
+
+Every widget is one file in `<data-dir>/widgets`, which you can also write by hand. It appears in the library within two seconds, without a restart:
 
 ```yaml
 id: coffee
@@ -94,7 +106,7 @@ view:
       - {label: Beans, value: "{{ percent(status.beans) }}"}
 ```
 
-The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through a first widget step by step. The whole format, with data sources, helpers and blocks, is in [docs/modules.md](docs/modules.md) and on every board at
 `/api/docs/modules`. Plugins add data sources (your own program) and animated backgrounds.
 
 Some widgets were written from the documentation of the service rather than against a running copy. If one shows an error, please
@@ -115,7 +127,7 @@ homedash export -data-dir data -secrets -file backup.yaml
 homedash import -data-dir data -file backup.yaml [-replace]
 ```
 
-Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept, with secrets).
+Every import first saves the present state to `<data-dir>/backups` (the last 10 are kept; their secrets are encrypted with the key of this board).
 Programs and effects in `<data-dir>/plugins` are not part of the export; copy that directory as well.
 
 Files of the same format in `<data-dir>/provisioning` (or `-provision-dir`) are applied at start and
@@ -148,8 +160,19 @@ pages:
 ## Security
 
 There is no login: anyone who can open the page can change it, make the server send requests
-and create tokens. Secrets are hidden from the page but stored unencrypted in the database.
-Keep it in a trusted network or behind a proxy with authentication, or run with `-read-only`.
+and create tokens. Keep it in a trusted network or behind a proxy with authentication, or run with `-read-only`.
+
+Passwords and keys are never sent to the page. In the database they are encrypted (AES-256-GCM) with the key in
+`<data-dir>/secret.key`, which is created at the first start. So a copy of the database alone gives nothing away, but
+whoever has the whole data directory has both. To keep the key elsewhere:
+
+- `HOMEDASH_SECRET_KEY` holds the key itself, at least 32 characters (`openssl rand -base64 32`). No file is written then.
+- `HOMEDASH_SECRET_KEY_FILE` (`-secret-key-file`) is the path of a file with it, for example a Docker secret.
+
+To move from the file to the variable, put the content of `secret.key` into it, restart and delete the file.
+**Back up the key as well as the database**: without it the board does not start until `homedash secrets reset`
+has made it forget the passwords.
+
 Opening the board by a host name requires `-allowed-hosts` (`HOMEDASH_ALLOWED_HOSTS`);
 localhost and IP addresses always work.
 

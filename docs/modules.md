@@ -162,6 +162,10 @@ Entries are given one by one in `items:` or generated with `each:` + `row:`
 `status` is `good`, `warn`, `bad` or `muted`; `color` is one of these, `accent` or `#rrggbb`.
 Every block takes `when:`.
 
+There is no limit on the number of entries. In the settings of a placed widget everyone can hide the entries of
+`items:` and change their order (`stats`, `list`, `cells`, `progress`, `gauge`), so show what is useful and leave
+the choice to the reader. An entry is remembered by its English `label`; one with an expression in the label always stays.
+
 ## Plugins
 
 A plugin lives in `<data>/plugins/<id>/plugin.yaml`; the directory name equals the id.

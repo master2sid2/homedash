@@ -64,7 +64,7 @@ function draw() {
   applyLook(state.settings, page?.background || state.settings.background);
   const main = h('main');
   fill(app, h('header', { class: 'top' },
-    h('a', { class: 'brand', href: '/', onclick: (e) => { e.preventDefault(); go(state.pages[0].slug); } }, state.settings.title),
+    h('a', { class: 'brand', href: '/', onclick: (e) => { e.preventDefault(); go(state.pages[0].slug); } }, state.settings.title, state.version && h('small', { class: 'version', title: `HomeDash ${state.version}` }, state.version)),
     state.pages.length > 1 && h('nav', { class: 'tabs', 'aria-label': t('nav.pages') }, state.pages.map((p) => h('a', { href: `/p/${p.slug}`, 'aria-current': p === page ? 'page' : undefined, onclick: (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); go(p.slug); } }, p.icon && modIcon(p.icon), h('span', {}, p.title)))),
     h('div', { class: 'spacer' }),
     iconBtn(t('nav.theme'), 'sun-moon', toggleTheme),

@@ -12,6 +12,7 @@ import (
 
 	"github.com/master2sid2/homedash/internal/board"
 	"github.com/master2sid2/homedash/internal/module"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/source"
 	"github.com/master2sid2/homedash/internal/store"
 
@@ -22,7 +23,7 @@ import (
 func service(t *testing.T) *Service {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"))
+	st, err := store.Open(t.Context(), filepath.Join(dir, "t.db"), secret.Key{File: filepath.Join(dir, "secret.key")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,6 +127,31 @@ func TestExportImport(t *testing.T) {
 	}
 	if st, _ := os.Stat(files[0]); st.Mode().Perm() != 0o600 {
 		t.Errorf("backup mode %v", st.Mode())
+	}
+	// The backup has its secrets encrypted: this board can read them, another cannot.
+	kept, _ := os.ReadFile(files[0])
+	if strings.Contains(string(kept), "hunter2") || !strings.Contains(string(kept), "enc:v1:") {
+		t.Error("the backup shows a password")
+	}
+	if load(t, a, kept, importOptions{}); pagesOf(t, a) != before {
+		t.Error("the own backup changed the board")
+	}
+	if rep := load(t, service(t), kept, importOptions{DryRun: true}); len(rep.Missing) != 1 {
+		t.Errorf("a foreign backup: %+v", rep)
+	}
+	full, err = a.Export(t.Context(), true)
+	if err != nil || !strings.Contains(string(full), "hunter2") {
+		t.Fatalf("the full export lacks the password: %v", err)
+	}
+	if err := errors.Join(os.WriteFile(files[0], full, 0o600), a.SealBackups()); err != nil {
+		t.Fatal(err)
+	}
+	kept, _ = os.ReadFile(files[0])
+	if strings.Contains(string(kept), "hunter2") {
+		t.Error("an old backup still shows a password")
+	}
+	if load(t, a, kept, importOptions{}); pagesOf(t, a) != before {
+		t.Error("the encrypted old backup changed the board")
 	}
 	c := service(t)
 	if rep := load(t, c, open, importOptions{DryRun: true}); len(rep.Missing) != 1 || len(rep.Created) != 1 {

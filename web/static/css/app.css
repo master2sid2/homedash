@@ -46,6 +46,7 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { display: flex; align-items: center; gap: 6px; padding: 14px 24px 0; }
+.version { display: block; margin-top: 4px; font: 500 10px/1 var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .brand { font: 600 15px/1 var(--display); margin-right: 18px; letter-spacing: -.01em; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .tabs a { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; color: var(--ink-2); white-space: nowrap; }

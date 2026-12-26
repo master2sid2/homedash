@@ -22,6 +22,7 @@ import (
 	"github.com/master2sid2/homedash/internal/board"
 	"github.com/master2sid2/homedash/internal/i18n"
 	"github.com/master2sid2/homedash/internal/module"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/store"
 )
 
@@ -84,6 +85,13 @@ func raw(v any) json.RawMessage {
 // Export writes the whole board as YAML. Without secrets their places stay
 // marked, and an import into the same board keeps the stored values.
 func (s *Service) Export(ctx context.Context, secrets bool) ([]byte, error) {
+	if secrets {
+		return s.export(ctx, func(o map[string]any) map[string]any { return o })
+	}
+	return s.export(ctx, board.MaskOptions)
+}
+
+func (s *Service) export(ctx context.Context, options func(map[string]any) map[string]any) ([]byte, error) {
 	st, err := s.Store.Settings(ctx)
 	if err != nil {
 		return nil, err
@@ -94,9 +102,6 @@ func (s *Service) Export(ctx context.Context, secrets bool) ([]byte, error) {
 	}
 	out := configFile{Version: configVersion, Settings: raw(st), Widgets: map[string]string{}}
 	for _, p := range pages {
-		if !secrets {
-			p = p.Masked()
-		}
 		cp := configPage{Title: p.Title, Slug: p.Slug, Icon: p.Icon, Grid: raw(p.Grid), Items: []configItem{}}
 		if p.Background != nil {
 			cp.Background = raw(p.Background)
@@ -110,7 +115,7 @@ func (s *Service) Export(ctx context.Context, secrets bool) ([]byte, error) {
 				}
 			}
 			cp.Items = append(cp.Items, configItem{ID: it.ID, Widget: it.Widget, Parent: it.Parent, Title: it.Title, Icon: it.Icon, Href: it.Href,
-				X: &it.X, Y: &it.Y, W: it.W, H: it.H, Options: it.Options, Style: style})
+				X: &it.X, Y: &it.Y, W: it.W, H: it.H, Options: options(it.Options), Style: style})
 		}
 		out.Pages = append(out.Pages, cp)
 	}
@@ -267,6 +272,14 @@ func (s *Service) Import(ctx context.Context, a actor, f configFile, o importOpt
 		}
 		slugs[p.Slug] = true
 		bad(where, err)
+		for i := range p.Items {
+			p.Items[i].Options = board.ReplaceSecrets(p.Items[i].Options, func(v string) any {
+				if v, err := s.Store.OpenSecret(v); err == nil {
+					return board.WrapSecret(v)
+				}
+				return map[string]any{"$secret": true} // sealed on another board: to be entered again
+			})
+		}
 		p.Source, p.Locked = o.Source, o.Source != "" && !f.Editable
 		in.Pages = append(in.Pages, p)
 	}
@@ -425,10 +438,10 @@ func orEmpty(m map[string]any) map[string]any {
 	return m
 }
 
-// backup keeps the state before an import, secrets included, next to the
-// database.
+// backup keeps the state before an import next to the database, with the
+// secrets encrypted by the same key.
 func (s *Service) backup(ctx context.Context) error {
-	b, err := s.Export(ctx, true)
+	b, err := s.export(ctx, s.sealOptions)
 	if err != nil {
 		return err
 	}
@@ -445,6 +458,51 @@ func (s *Service) backup(ctx context.Context) error {
 		_ = os.Remove(f)
 	}
 	return nil
+}
+
+func (s *Service) sealOptions(o map[string]any) map[string]any {
+	return board.ReplaceSecrets(o, func(v string) any { return board.WrapSecret(s.Store.SealSecret(v)) })
+}
+
+// SealBackups encrypts the secrets in backups written by older versions.
+func (s *Service) SealBackups() error {
+	files, _ := filepath.Glob(filepath.Join(s.Reg.Dir(), "backups", "before-import-*.yaml"))
+	var problems []error
+	for _, name := range files {
+		if err := s.sealBackup(name); err != nil {
+			problems = append(problems, fmt.Errorf("%s: %w", name, err))
+		}
+	}
+	return errors.Join(problems...)
+}
+
+func (s *Service) sealBackup(name string) error {
+	b, err := os.ReadFile(name)
+	if err != nil {
+		return err
+	}
+	f, err := parseConfig(b, nil)
+	if err != nil {
+		return err
+	}
+	plain := false
+	for _, p := range f.Pages {
+		for i, it := range p.Items {
+			board.ReplaceSecrets(it.Options, func(v string) any { plain = plain || !secret.IsSealed(v); return nil })
+			p.Items[i].Options = s.sealOptions(it.Options)
+		}
+	}
+	if !plain {
+		return nil
+	}
+	if b, err = configYAML(f); err != nil {
+		return err
+	}
+	tmp := name + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, name)
 }
 
 func (s *Server) getExport(w http.ResponseWriter, r *http.Request) {

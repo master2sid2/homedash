@@ -24,6 +24,7 @@ import (
 	"github.com/master2sid2/homedash/internal/logging"
 	"github.com/master2sid2/homedash/internal/module"
 	"github.com/master2sid2/homedash/internal/render"
+	"github.com/master2sid2/homedash/internal/secret"
 	"github.com/master2sid2/homedash/internal/server"
 	"github.com/master2sid2/homedash/internal/source"
 	"github.com/master2sid2/homedash/internal/store"
@@ -43,15 +44,22 @@ Usage:
                                   write the whole board as YAML
   homedash import -file F [-replace]
                                   apply such a file; -replace deletes other pages
+  homedash secrets reset          forget all stored passwords when their key is lost
   homedash healthcheck            exit 0 when the local server is healthy
   homedash version
+
+The environment variable HOMEDASH_SECRET_KEY (at least 32 characters) encrypts the
+stored passwords instead of a key file.
 
 Flags (each one can be set by the environment variable in brackets):
 `
 
+// secretKeyEnv is not a flag: the process list shows those.
+const secretKeyEnv = "HOMEDASH_SECRET_KEY"
+
 type config struct {
 	listen, dataDir, staticDir, allowedHosts      string
-	provisionDir                                  string
+	provisionDir, keyFile                         string
 	logFile, logLevel, logFormat, access, accessF string
 	trustProxy, readOnly                          bool
 }
@@ -79,6 +87,7 @@ func flags(c *config) (*flag.FlagSet, *error) {
 	str(&c.listen, "listen", ":8080", "address to listen on")
 	str(&c.dataDir, "data-dir", "data", "directory of the database, widgets and plugins")
 	str(&c.provisionDir, "provision-dir", "", "directory of configuration files that define pages, applied at start and on change")
+	str(&c.keyFile, "secret-key-file", "", "file with the key that encrypts stored passwords; empty = secret.key in the data directory, created when missing")
 	str(&c.allowedHosts, "allowed-hosts", "", "host names the board is opened by, comma separated; localhost and IP addresses always work, * allows any")
 	boolean(&c.trustProxy, "trust-proxy", "take the client address from X-Forwarded-For")
 	boolean(&c.readOnly, "read-only", "forbid changes from the web page (API tokens still work)")
@@ -118,6 +127,14 @@ func run(args []string) error {
 		return nil
 	case "token":
 		return tokenCmd(f, &c, args)
+	case "secrets":
+		if len(args) == 0 || args[0] != "reset" {
+			return errors.New("secrets: want reset")
+		}
+		if err := f.Parse(args[1:]); err != nil {
+			return err
+		}
+		return store.ForgetSecrets(context.Background(), filepath.Join(c.dataDir, "homedash.db"))
 	case "export", "import":
 		return transferCmd(cmd, f, &c, args)
 	case "serve", "healthcheck":
@@ -141,10 +158,18 @@ func run(args []string) error {
 }
 
 func openStore(ctx context.Context, c *config) (*store.Store, error) {
+	key := secret.Key{Text: strings.TrimSpace(os.Getenv(secretKeyEnv)), File: cmp.Or(c.keyFile, filepath.Join(c.dataDir, "secret.key"))}
+	if key.Text != "" && c.keyFile != "" {
+		return nil, fmt.Errorf("set either %s or -secret-key-file, not both", secretKeyEnv)
+	}
+	// Programs started later (ffmpeg, plugins) and provisioning files must not see it.
+	if err := os.Unsetenv(secretKeyEnv); err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(c.dataDir, 0o750); err != nil {
 		return nil, err
 	}
-	return store.Open(ctx, filepath.Join(c.dataDir, "homedash.db"))
+	return store.Open(ctx, filepath.Join(c.dataDir, "homedash.db"), key)
 }
 
 func tokenCmd(f *flag.FlagSet, c *config, args []string) error {
@@ -289,6 +314,9 @@ func serve(c config) error {
 	src := source.New(reg)
 	defer src.Close()
 	svc := &server.Service{Store: st, Reg: reg, Engine: render.New(reg, src), Hub: server.NewHub()}
+	if err := svc.SealBackups(); err != nil {
+		slog.Warn("encrypt old backups", "error", err)
+	}
 	if c.provisionDir != "" {
 		if err := svc.Provision(ctx, c.provisionDir); err != nil {
 			return fmt.Errorf("provisioning: %w", err)

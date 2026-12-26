@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/master2sid2/homedash/internal/board"
+	"github.com/master2sid2/homedash/internal/secret"
 )
 
 // A board of the previous version keeps its pages and items.
@@ -12,7 +13,7 @@ func TestUpgradeFromV1(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "old.db")
 	now := migrations
 	migrations = now[:1]
-	s, err := Open(t.Context(), path)
+	s, err := Open(t.Context(), path, secret.Key{File: path + ".key"})
 	migrations = now
 	if err != nil {
 		t.Fatal(err)
@@ -21,7 +22,7 @@ func TestUpgradeFromV1(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = s.Close()
-	s, err = Open(t.Context(), path)
+	s, err = Open(t.Context(), path, secret.Key{File: path + ".key"})
 	if err != nil {
 		t.Fatal(err)
 	}

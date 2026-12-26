@@ -1,5 +1,6 @@
 // Edit mode: a drafting table over the board.
 import { h, fill, ico, btn, iconBtn, api, clone, toast, showError, confirmBox, popover, menu, debounce, modIcon } from './dom.js';
+import { glide, grab } from './sortable.js';
 import { t, tn, currentLang } from './i18n.js';
 import { Board, state, widgetInfo, isContainer } from './board.js';
 import { applyBackground, gradient } from './background.js';
@@ -501,6 +502,7 @@ export class Editor {
         toggle(t('box.lock'), it.style.fold === 'locked', (v) => { style('fold')(v ? 'locked' : ''); this.drawSide(); }),
         it.style.fold !== 'locked' && toggle(t('box.closed'), it.style.fold === 'closed', (v) => style('fold')(v ? 'closed' : ''))),
       info?.options.length ? this.section(t('editor.settings'), optionForm(info.options, it.options, later)) : null,
+      info?.fields?.flat().length > 1 ? this.section(t('editor.fields'), this.fieldLists(info.fields, it.style.fields || [], style('fields'))) : null,
       !box && this.section(t('editor.header'),
         field(t('editor.title'), textInput(it.title, set('title'), { placeholder: info?.name || '', maxlength: 120 })),
         field(t('editor.icon'), iconInput(it.icon, set('icon'))),
@@ -515,6 +517,50 @@ export class Editor {
         !box && field(t('editor.align'), segmented(this.board.views.get(id)?.el.dataset.align || it.style.align || 'start', [['start', t('editor.align_start')], ['center', t('editor.align_center')], ['end', t('editor.align_end')]], style('align'), t('editor.align')))),
       this.section(t('editor.position'), !box && boxes.length > 0 && field(t('box.where'), select(it.parent || '', [['', t('box.page')], ...boxes.map((b) => [b.id, name(b)])], (v) => move(it, v || undefined))), h('div', { class: 'grid4' }, place('x', 1, 24), place('y', 1, 60), place('w', 1, 24), place('h', 1, 60)), h('p', { class: 'help' }, t('editor.keys_help'))),
     ];
+  }
+
+  // fieldLists lets the values of a widget be hidden and moved, one list for
+  // each part of the widget.
+  fieldLists(groups, chosen, set) {
+    const off = new Set(chosen.length ? groups.flat().map((f) => f.id).filter((id) => !chosen.includes(id)) : []);
+    const place = (f) => { const i = chosen.indexOf(f.id); return i < 0 ? chosen.length : i; };
+    const lists = groups.map((g) => {
+      const list = h('div', { class: 'rows sort-list' });
+      const change = () => { save(); lists.forEach((l) => l.update()); };
+      const before = () => [...list.children];
+      let kept = [];
+      for (const f of [...g].sort((a, b) => place(a) - place(b))) {
+        const move = (d) => {
+          const other = d < 0 ? el.previousElementSibling : el.nextElementSibling, focus = document.activeElement;
+          if (!other) return;
+          glide(list, () => (d < 0 ? other.before(el) : other.after(el)), el);
+          focus?.focus();
+          change();
+        };
+        const eye = iconBtn('', 'eye', () => { if (!off.delete(f.id)) off.add(f.id); change(); }, 'small');
+        const up = iconBtn(t('form.up'), 'arrow-up', () => move(-1), 'small'), down = iconBtn(t('form.down'), 'arrow-down', () => move(1), 'small');
+        const el = h('div', { class: 'row-item', dataset: { id: f.id } }, h('div', { class: 'row-head' }, h('span', { class: 'sort-grip', title: t('page.drag'), 'aria-hidden': 'true' }, ico('grip-vertical', 16)), h('span', { class: 'row-name' }, f.label), g.length > 1 && [up, down], eye));
+        el.addEventListener('pointerdown', (e) => { kept = before(); grab(e, list, el, { drop: change, cancel: () => glide(list, () => list.append(...kept)) }); });
+        el.update = () => {
+          const hidden = off.has(f.id), label = t(hidden ? 'field.show' : 'field.hide', { name: f.label });
+          el.classList.toggle('off', hidden);
+          fill(eye, ico(hidden ? 'eye-off' : 'eye'));
+          eye.title = label;
+          eye.setAttribute('aria-label', label);
+          eye.disabled = !hidden && off.size === groups.flat().length - 1; // one always stays
+          up.disabled = !el.previousElementSibling;
+          down.disabled = !el.nextElementSibling;
+        };
+        list.append(el);
+      }
+      return { list, update: () => before().forEach((el) => el.update()) };
+    });
+    const save = () => {
+      const all = lists.flatMap((l) => [...l.list.children].map((el) => el.dataset.id)), shown = all.filter((id) => !off.has(id));
+      set(shown.join('\n') === groups.flat().map((f) => f.id).join('\n') ? undefined : shown);
+    };
+    lists.forEach((l) => l.update());
+    return [lists.map((l) => l.list), h('p', { class: 'help' }, t('editor.fields_help'))];
   }
 
   libraryPanel() {
