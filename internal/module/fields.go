@@ -2,6 +2,7 @@ package module
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -33,9 +34,22 @@ type Part struct {
 	Type   string  `json:"type"`
 	Label  string  `json:"label,omitempty"`  // empty = named after the type
 	Hidden bool    `json:"hidden,omitempty"` // off until chosen
+	Option string  `json:"option,omitempty"` // key of the option that switches it on
 	Fields []Field `json:"fields,omitempty"`
 
 	blocks []Block
+	at     []int // places of the blocks in the view
+}
+
+var switchRe = regexp.MustCompile(`^\s*options\.([A-Za-z0-9_]+)(?: != ""| > 0)?\s*(?:&&|$)`)
+
+// switchOf returns the option without which the block is never shown, or "".
+func (w *Widget) switchOf(b Block) string {
+	m := switchRe.FindStringSubmatch(b.When)
+	if m == nil || strings.Contains(b.When, "||") || !slices.ContainsFunc(w.Options, func(o Option) bool { return o.Key == m[1] }) {
+		return ""
+	}
+	return m[1]
 }
 
 // Parts lists the blocks in the order of the definition. Blocks with one name
@@ -44,7 +58,7 @@ type Part struct {
 func (w *Widget) Parts() []Part {
 	parts := []Part{}
 	count, listed := map[string]int{}, map[string]bool{}
-	for _, b := range w.View {
+	for i, b := range w.View {
 		var ids []string
 		var fields []Field
 		if hasFields(b) {
@@ -70,10 +84,13 @@ func (w *Widget) Parts() []Part {
 				}
 			}
 			at = len(parts)
-			parts = append(parts, Part{ID: id, Type: b.Type, Label: b.Name, Hidden: b.Hidden})
+			parts = append(parts, Part{ID: id, Type: b.Type, Label: b.Name, Hidden: b.Hidden, Option: w.switchOf(b)})
 		}
 		p := &parts[at]
-		p.blocks = append(p.blocks, b)
+		p.blocks, p.at = append(p.blocks, b), append(p.at, i)
+		if p.Option != w.switchOf(b) {
+			p.Option = ""
+		}
 		for _, f := range fields {
 			if !listed[f.ID] {
 				listed[f.ID] = true
@@ -124,31 +141,45 @@ func (w *Widget) withParts(ids []string) *Widget {
 	return &c
 }
 
-// withFields chooses inside every block on its own: one without any of the
-// values shows all that are not hidden. Entries without a name come after the chosen ones.
+// withFields chooses inside every part on its own: one without any of the
+// values shows all that are not hidden. A variant that has none of the values
+// chosen in another variant is left out, it must not show others instead.
+// Entries without a name come after the chosen ones.
 func (w *Widget) withFields(ids []string) *Widget {
 	c := *w
 	c.View = slices.Clone(w.View)
-	for i := range c.View {
-		b := &c.View[i]
-		if !hasFields(*b) || !slices.ContainsFunc(b.Items, func(e Entry) bool { return fieldOf(e) != "" && slices.Contains(ids, fieldOf(e)) }) {
-			b.Items = slices.DeleteFunc(slices.Clone(b.Items), func(e Entry) bool { return e.Hidden })
-			continue
-		}
-		var items, unnamed []Entry
-		for _, id := range ids {
+	chosen := func(e Entry) bool { return fieldOf(e) != "" && slices.Contains(ids, fieldOf(e)) }
+	var drop []int
+	for _, p := range w.Parts() {
+		some := slices.ContainsFunc(p.blocks, func(b Block) bool { return hasFields(b) && slices.ContainsFunc(b.Items, chosen) })
+		for _, i := range p.at {
+			b := &c.View[i]
+			if !some || !hasFields(*b) {
+				b.Items = slices.DeleteFunc(slices.Clone(b.Items), func(e Entry) bool { return e.Hidden })
+				continue
+			}
+			var items []Entry
+			for _, id := range ids {
+				for _, e := range b.Items {
+					if fieldOf(e) == id {
+						items = append(items, e)
+					}
+				}
+			}
 			for _, e := range b.Items {
-				if fieldOf(e) == id {
+				if fieldOf(e) == "" {
 					items = append(items, e)
 				}
 			}
-		}
-		for _, e := range b.Items {
-			if fieldOf(e) == "" {
-				unnamed = append(unnamed, e)
+			if len(items) == 0 && len(b.Items) > 0 {
+				drop = append(drop, i)
 			}
+			b.Items = items
 		}
-		b.Items = append(items, unnamed...)
+	}
+	slices.Sort(drop)
+	for _, i := range slices.Backward(drop) {
+		c.View = slices.Delete(c.View, i, i+1)
 	}
 	return &c
 }
